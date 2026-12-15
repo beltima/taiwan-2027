@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taiwan Trip · April 7-15, 2027</title>
+<!--
+  Taiwan Trip planner (single self-contained file).
+  - Itinerary data lives in the <script id="trip-data"> JSON block below.
+  - Family reactions are stored in each visitor's browser (localStorage) and sent by copy / email.
+  - Organizer edits are stored in the organizer's browser until exported (Edit mode -> Export).
+  - Optional: meta.dataUrl (fetch newer itinerary JSON) and meta.feedbackEndpoint (POST feedback)
+    let a future backend / agent update the plan without re-exporting this file.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Noto+Sans+TC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Base ---------- */
+:root{
+  --paper:#fbf8f3; --card:#ffffff; --ink:#1d2329; --muted:#56606b; --line:#e7e1d6;
+  --teal:#0f766e; --teal-soft:#e3f3f1; --coral:#d9480f; --coral-soft:#fdeee6;
+  --amber:#92400e; --amber-soft:#fff5dc; --zh:#a1330b;
+  --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(60,40,10,.06);
+}
+*{box-sizing:border-box}
+html{font-size:19px;scroll-behavior:smooth;scroll-padding-top:150px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+body.modal-open{overflow:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.2;margin:0}
+a{color:var(--teal)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.zh{font-family:"Noto Sans TC",sans-serif;color:var(--zh);font-size:.9em;font-weight:400}
+body.no-zh .zh{display:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(251,248,243,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:980px;margin:0 auto;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font-family:Fraunces,serif;font-weight:700;font-size:1.1rem;margin-right:auto;white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tool{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;min-height:46px;font-size:.92rem;font-weight:700}
+.tool.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.tool.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:8px 14px;min-height:43px;font-weight:700}
+.seg button.on{background:var(--ink);color:#fff}
+.daynav{display:flex;gap:8px;overflow-x:auto;padding:8px 18px 12px;max-width:980px;margin:0 auto;scrollbar-width:thin}
+.daynav a{flex:0 0 auto;text-decoration:none;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;font-size:.85rem}
+.daynav a b{color:var(--coral);margin-right:4px}
+
+/* ---------- Hero ---------- */
+.hero{padding:34px 0 10px}
+.kicker{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--coral);font-size:.85rem;margin:0 0 6px}
+.hero h1{font-size:clamp(2.1rem,6vw,3.3rem)}
+.lead{font-size:1.12rem;color:var(--muted);max-width:44em}
+.note{border-radius:var(--radius);padding:14px 18px;margin:12px 0;font-size:1rem}
+.note.flex{background:var(--teal-soft)}
+.note.howto{background:#fff;border:1.5px dashed var(--line)}
+.note.edit{background:#eef2ff;border:1.5px solid #c7d2fe}
+
+/* ---------- Day card ---------- */
+.days{display:flex;flex-direction:column;gap:28px;padding:18px 0 40px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.day-head{display:flex;gap:16px;align-items:flex-start;padding:22px 22px 10px}
+.day-num{flex:0 0 auto;background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;text-align:center;font-weight:700;line-height:1.1;font-size:.8rem;text-transform:uppercase}
+.day-num b{display:block;font-size:1.6rem;font-family:Fraunces,serif}
+.day-date{color:var(--coral);font-weight:700;font-size:.95rem}
+.day-head h2{font-size:1.5rem;margin-top:2px}
+.day-head .grow{flex:1}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 22px 12px}
+.fact{background:var(--paper);border-radius:14px;padding:12px 14px}
+.label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.alert{margin:4px 22px 12px;background:var(--amber-soft);border:2px solid #f3c969;border-radius:14px;padding:14px 16px;color:#5b2a06}
+.alert strong{color:var(--amber)}
+.slots{padding:4px 22px}
+.slot{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.slot-l{font-weight:700}
+.slot-l .zh{display:block}
+.slot p{margin:0}
+body.no-zh .slot-l .zh{display:none}
+.extra{padding:4px 22px 6px}
+.keynotes{margin:10px 22px 0;padding:12px 16px;border-left:5px solid var(--teal);background:var(--teal-soft);border-radius:0 12px 12px 0}
+.day-fb{margin:14px 22px 22px;padding:14px 16px;border-radius:14px;background:#fffaf5;border:1.5px solid #f6dcc8}
+.fb-q{font-weight:700;margin-bottom:8px}
+
+/* ---------- Areas & places ---------- */
+.area{margin-top:12px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;background:#fffdf9}
+.area-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.area-head h3{font-size:1.1rem;flex:1}
+.places{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.place{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.place-name{font-weight:700;font-size:1.02rem}
+.place-desc{margin:0;color:var(--muted);font-size:.95rem}
+.maps{font-weight:700;text-decoration:none;font-size:.92rem;align-self:flex-start;padding:4px 0}
+.maps:hover{text-decoration:underline}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 10px;align-self:flex-start}
+.t-easy{background:#e5f4ea;color:#166534}.t-view{background:#e4effb;color:#1e4e8c}.t-food{background:#fdece2;color:#9a3412}
+.t-culture{background:#f0e9fb;color:#5b21b6}.t-optional{background:#efeeec;color:#44403c}.t-confirm{background:#fff1cc;color:#92400e}
+
+/* ---------- Reactions ---------- */
+.rxbar{display:flex;flex-wrap:wrap;gap:8px}
+.rx{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;min-height:46px;font-size:.92rem}
+.rx-e{font-size:1.3rem;line-height:1}
+.rx-c{background:var(--ink);color:#fff;border-radius:999px;font-size:.75rem;padding:1px 8px;font-weight:700}
+.rx.on{border-color:var(--coral);background:var(--coral-soft);box-shadow:inset 0 0 0 1.5px var(--coral)}
+.compact .rx{padding:4px 9px;min-height:42px}
+.compact .rx-l{display:none}
+.compact .rx-comment .rx-l{display:inline}
+.who-line{font-size:.85rem;color:var(--muted);margin-top:6px}
+.comments{list-style:none;margin:6px 0 0;padding:0;font-size:.9rem}
+.comments li{background:var(--paper);border-radius:10px;padding:6px 10px;margin-top:4px}
+
+/* ---------- Edit controls ---------- */
+.etools{display:none;gap:4px;flex-wrap:wrap}
+body.editing .etools{display:inline-flex}
+.eb{border:1.5px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:10px;padding:4px 10px;font-size:.85rem;font-weight:700;min-height:38px}
+.eb.del{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+.eb.big{padding:10px 16px;font-size:1rem}
+
+/* ---------- Modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal.wide{max-width:860px}
+.modal-head{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.modal-head h2{flex:1;font-size:1.3rem}
+.x{border:0;background:var(--paper);border-radius:12px;width:46px;height:46px;font-size:1.1rem}
+.modal-body{padding:18px 20px}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line)}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;min-height:48px;font-weight:700}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.danger{color:#b91c1c;border-color:#fecaca}
+.btn-grid{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+input,textarea,select{font:inherit;width:100%;border:1.5px solid #d6cfc2;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+.frow{margin-bottom:14px}
+.flabel{display:block;font-weight:700;margin-bottom:4px}
+.bi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{display:block;font-size:.8rem;font-weight:700;color:var(--muted)}
+.hint{font-size:.9rem;color:var(--muted);background:var(--paper);border-radius:10px;padding:10px 12px}
+.who-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0}
+.who-btn{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;font-size:1.1rem;font-weight:700;min-height:60px}
+.who-btn.on{border-color:var(--coral);background:var(--coral-soft)}
+.sum-list{list-style:none;padding:0;margin:8px 0 0;font-size:.92rem}
+.sum-list li{padding:8px 0;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;z-index:60;font-weight:700}
+.fab{position:fixed;right:18px;bottom:18px;z-index:30;border:0;background:var(--coral);color:#fff;border-radius:999px;padding:14px 22px;font-size:1.05rem;font-weight:700;box-shadow:0 8px 24px rgba(217,72,15,.35)}
+footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px}
+
+/* ---------- Responsive & print ---------- */
+@media (max-width:680px){
+  html{font-size:18px}
+  .facts{grid-template-columns:1fr}
+  .slot{grid-template-columns:1fr;gap:4px}
+  .slot-l .zh{display:inline;margin-left:6px}
+  .bi{grid-template-columns:1fr}
+  .brand{width:100%}
+  .day-head,.facts,.slots,.extra{padding-left:16px;padding-right:16px}
+  .alert,.keynotes,.day-fb{margin-left:16px;margin-right:16px}
+}
+@media print{
+  .topbar,.daynav,.rxbar,.day-fb,.fab,.note.howto,.note.edit,.etools,.who-line,.comments{display:none!important}
+  .day{break-inside:avoid;box-shadow:none}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+
+<!-- ======================= ITINERARY DATA (edit in-app, then Export) ======================= -->
+<script id="trip-data" type="application/json">
+{
+  "version": 1,
+  "updated": "2026-12-16T12:00:00.000Z",
+  "meta": {
+    "title": {"en": "Taiwan Trip", "fr": "Voyage à Taïwan"},
+    "titleZh": "台灣之旅",
+    "dates": {"en": "April 7-15, 2027", "fr": "7-15 avril 2027"},
+    "length": {"en": "9 days / 8 nights", "fr": "9 jours / 8 nuits"},
+    "pacing": {"en": "A relaxed pace with manageable driving days: a balance of city, light hiking and nature, coast, local food and downtime.", "fr": "Un rythme détendu avec des journées de route raisonnables : un équilibre entre ville, randonnées faciles et nature, côte, cuisine locale et temps libre."},
+    "flexible": {"en": "This plan is flexible and still evolving. Tell us what you love, what looks too tiring and what you would swap!", "fr": "Ce programme est flexible et évolue encore. Dites-nous ce qui vous plaît, ce qui semble trop fatigant et ce que vous changeriez !"},
+    "travelers": ["Corinne", "Pym", "Simon", "Seb", "Jess", "Parents"],
+    "organizerEmail": "",
+    "dataUrl": "",
+    "feedbackEndpoint": "https://script.google.com/macros/s/AKfycbw6EVQSy2O4wgJWxTOJbXCarZ6UhCajZw-slJlc37h0SU2TiAJldmaglEgyjxntDH_BxA/exec"
+  },
+  "days": [
+    {
+      "id": "d1", "date": "2027-04-07",
+      "title": {"en": "Arrival in Taipei {{抵達台北}}", "fr": "Arrivée à Taipei {{抵達台北}}"},
+      "stay": {"en": "Taipei {{台北}}", "fr": "Taipei {{台北}}"},
+      "transport": {"en": "Airport transfer / MRT, then MRT or Uber in the city {{機場捷運・捷運・Uber}}", "fr": "Transfert aéroport / MRT, puis MRT ou Uber en ville {{機場捷運・捷運・Uber}}"},
+      "slots": {
+        "morning": {"en": "Arrive in Taipei and drop off luggage at the hotel.", "fr": "Arrivée à Taipei, dépôt des bagages à l'hôtel."},
+        "midday": {"en": "Casual brunch or a light meal in the city.", "fr": "Brunch décontracté ou repas léger en ville."},
+        "afternoon": {"en": "Easy walk to settle in (about 18-24°C: light jacket & umbrella {{帶薄外套與折疊傘}}).", "fr": "Balade facile pour prendre ses marques (environ 18-24 °C : veste légère et parapluie {{帶薄外套與折疊傘}})."},
+        "evening": {"en": "Night market or casual Taiwanese street food to warm up {{夜市或台式小吃暖身}}.", "fr": "Marché de nuit ou street food taïwanaise pour se mettre en appétit {{夜市或台式小吃暖身}}."}
+      },
+      "notes": {"en": "Zero jet lag: we have already been travelling since Mar 30. Keep today light.", "fr": "Pas de décalage horaire : nous voyageons déjà depuis le 30 mars. Journée tranquille."},
+      "alert": {"en": "", "fr": ""},
+      "areas": [
+        {"id": "a1a", "slot": "afternoon", "name": {"en": "Easy first walk {{輕鬆散步}}", "fr": "Première balade facile {{輕鬆散步}}"}, "places": [
+          {"id": "p1a1", "name": {"en": "Da'an Forest Park", "fr": "Parc forestier de Da'an"}, "zh": "大安森林公園", "desc": {"en": "Big shady city park with flat paths and benches.", "fr": "Grand parc ombragé, allées plates et bancs."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "大安森林公園 Taipei"},
+          {"id": "p1a2", "name": {"en": "Huashan 1914 Creative Park", "fr": "Parc créatif Huashan 1914"}, "zh": "華山1914文化創意產業園區", "desc": {"en": "Old winery turned into shops, cafes and exhibitions.", "fr": "Ancienne distillerie devenue boutiques, cafés et expos."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "Huashan 1914 Creative Park Taipei"}
+        ]},
+        {"id": "a1b", "slot": "evening", "name": {"en": "Night markets {{夜市}}", "fr": "Marchés de nuit {{夜市}}"}, "places": [
+          {"id": "p1b1", "name": {"en": "Ningxia Night Market", "fr": "Marché de nuit de Ningxia"}, "zh": "寧夏夜市", "desc": {"en": "Compact and food-focused, easy for a first night.", "fr": "Compact et axé sur la cuisine, idéal pour un premier soir."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "Ningxia Night Market Taipei"},
+          {"id": "p1b2", "name": {"en": "Raohe Night Market", "fr": "Marché de nuit de Raohe"}, "zh": "饒河街夜市", "desc": {"en": "One long lane next to Ciyou Temple; famous pepper buns {{胡椒餅}}.", "fr": "Une longue allée près du temple Ciyou ; célèbres brioches au poivre {{胡椒餅}}."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "Raohe Street Night Market Taipei"},
+          {"id": "p1b3", "name": {"en": "Shilin Night Market", "fr": "Marché de nuit de Shilin"}, "zh": "士林夜市", "desc": {"en": "The biggest and busiest; can be crowded.", "fr": "Le plus grand et le plus animé ; parfois bondé."}, "tag": {"en": "Busy", "fr": "Très fréquenté"}, "tagType": "optional", "maps": "Shilin Night Market Taipei"}
+        ]}
+      ]
+    },
+    {
+      "id": "d2", "date": "2027-04-08",
+      "title": {"en": "Taipei: tea hills & Zhongshan {{貓空・中山}}", "fr": "Taipei : collines de thé et Zhongshan {{貓空・中山}}"},
+      "stay": {"en": "Taipei {{台北}}", "fr": "Taipei {{台北}}"},
+      "transport": {"en": "MRT / Uber / local transit {{捷運・Uber・公車}}", "fr": "MRT / Uber / transports locaux {{捷運・Uber・公車}}"},
+      "slots": {
+        "morning": {"en": "Light nature or tea area near Taipei: Yangmingshan {{陽明山}} or Maokong {{貓空}}.", "fr": "Nature douce ou région du thé près de Taipei : Yangmingshan {{陽明山}} ou Maokong {{貓空}}."},
+        "midday": {"en": "Local specialties in the city or in the mountain / tea area.", "fr": "Spécialités locales en ville ou dans la montagne / région du thé."},
+        "afternoon": {"en": "Old street, cultural spot or a tea house {{茶館}}.", "fr": "Vieille rue, lieu culturel ou maison de thé {{茶館}}."},
+        "evening": {"en": "Taipei restaurant, bistro or bar.", "fr": "Restaurant, bistrot ou bar à Taipei."}
+      },
+      "notes": {"en": "Maokong if we want it gentle (gondola up, tea with a view); Yangmingshan if the weather is clear.", "fr": "Maokong si l'on veut du doux (télécabine, thé avec vue) ; Yangmingshan si le temps est dégagé."},
+      "alert": {"en": "", "fr": ""},
+      "areas": [
+        {"id": "a2a", "slot": "morning", "name": {"en": "Tea & nature {{茶與自然}}", "fr": "Thé et nature {{茶與自然}}"}, "places": [
+          {"id": "p2a1", "name": {"en": "Maokong Gondola", "fr": "Télécabine de Maokong"}, "zh": "貓空纜車", "desc": {"en": "Cable car over the hills to the tea houses; glass-floor cabins are optional.", "fr": "Télécabine au-dessus des collines jusqu'aux maisons de thé ; cabines à fond vitré en option."}, "tag": {"en": "Easy", "fr": "Facile"}, "tagType": "easy", "maps": "Maokong Gondola Taipei Zoo Station"},
+          {"id": "p2a2", "name": {"en": "Yangmingshan: Xiaoyoukeng", "fr": "Yangmingshan : Xiaoyoukeng"}, "zh": "陽明山小油坑", "desc": {"en": "Volcanic steam vents and short paved paths; cooler and windy.", "fr": "Fumerolles volcaniques et courts sentiers pavés ; plus frais et venté."}, "tag": {"en": "Optional / Weather", "fr": "Selon la météo"}, "tagType": "optional", "maps": "Xiaoyoukeng Yangmingshan"}
+        ]},
+        {"id": "a2b", "slot": "afternoon", "name": {"en": "Zhongshan District {{中山區}}", "fr": "Quartier de Zhongshan {{中山區}}"}, "places": [
+          {"id": "p2b1", "name": {"en": "Chifeng Street", "fr": "Rue Chifeng"}, "zh": "赤峰街", "desc": {"en": "Old workshop lanes now full of small cafes and shops.", "fr": "Ruelles d'anciens ateliers pleines de petits cafés et boutiques."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "Chifeng Street Taipei"},
+          {"id": "p2b2", "name": {"en": "Zhongshan Linear Park", "fr": "Parc linéaire de Zhongshan"}, "zh": "心中山線形公園", "desc": {"en": "Tree-lined promenade between Zhongshan and Shuanglian MRT stations.", "fr": "Promenade arborée entre les stations Zhongshan et Shuanglian."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "心中山線形公園 Taipei"},
+          {"id": "p2b3", "name": {"en": "MOCA Taipei", "fr": "MOCA Taipei"}, "zh": "台北當代藝術館", "desc": {"en": "Contemporary art in a 1920s red-brick school building.", "fr": "Art contemporain dans une école en briques des années 1920."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "Museum of Contemporary Art Taipei"},
+          {"id": "p2b4", "name": {"en": "Dihua Street (Dadaocheng)", "fr": "Rue Dihua (Dadaocheng)"}, "zh": "迪化街", "desc": {"en": "Historic street for dried goods, tea and fabric, a short ride west.", "fr": "Rue historique (produits secs, thé, tissus), un peu plus à l'ouest."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "Dihua Street Taipei"}
+        ]},
+        {"id": "a2c", "slot": "afternoon", "name": {"en": "Tea house {{茶館}}", "fr": "Maison de thé {{茶館}}"}, "places": [
+          {"id": "p2c1", "name": {"en": "Wistaria Tea House", "fr": "Maison de thé Wistaria"}, "zh": "紫藤廬", "desc": {"en": "Calm wooden tea house from the Japanese era, with a small garden.", "fr": "Maison de thé en bois de l'époque japonaise, avec un petit jardin."}, "tag": {"en": "Relaxing", "fr": "Reposant"}, "tagType": "easy", "maps": "Wistaria Tea House Taipei"}
+        ]}
+      ]
+    },
+    {
+      "id": "d3", "date": "2027-04-09",
+      "title": {"en": "HSR to Chiayi, up toward Alishan {{高鐵・阿里山}}", "fr": "TGV vers Chiayi, montée vers Alishan {{高鐵・阿里山}}"},
+      "stay": {"en": "Near Alishan / Xiding / Fenqihu {{阿里山・隙頂・奮起湖附近}}", "fr": "Près d'Alishan / Xiding / Fenqihu {{阿里山・隙頂・奮起湖附近}}"},
+      "transport": {"en": "HSR {{高鐵}} Taipei → Chiayi around 10:00 (~1.5h), pick up the rental car at HSR Chiayi {{高鐵嘉義站取車}}, then drive up toward Alishan.", "fr": "TGV {{高鐵}} Taipei → Chiayi vers 10h00 (~1h30), voiture de location à la gare HSR de Chiayi {{高鐵嘉義站取車}}, puis route vers Alishan."},
+      "slots": {
+        "morning": {"en": "Check out and take the HSR from Taipei Main Station around 10:00.", "fr": "Départ de l'hôtel, TGV depuis la gare centrale de Taipei vers 10h00."},
+        "midday": {"en": "Lunch in Chiayi city: turkey rice {{火雞肉飯}} or local specialties.", "fr": "Déjeuner à Chiayi : riz à la dinde {{火雞肉飯}} ou spécialités locales."},
+        "afternoon": {"en": "Optional stop at a tea plantation {{茶園}} or Fenqihu {{奮起湖}} on the way up, then check in.", "fr": "Arrêt optionnel dans une plantation de thé {{茶園}} ou à Fenqihu {{奮起湖}} en montant, puis check-in."},
+        "evening": {"en": "Dinner in a small village (walkable or a short drive), stargazing or tea.", "fr": "Dîner dans un petit village (à pied ou court trajet), étoiles ou thé."}
+      },
+      "notes": {"en": "Winding mountain roads {{山路多彎道}}: head up with plenty of daylight. Bring a warm layer, mountain evenings are cool. Drivers need an International Driving Permit {{國際駕照}}.", "fr": "Routes de montagne sinueuses {{山路多彎道}} : monter avec beaucoup de jour. Prévoir une couche chaude, les soirées en montagne sont fraîches. Permis de conduire international obligatoire {{國際駕照}}."},
+      "alert": {"en": "", "fr": ""},
+      "areas": [
+        {"id": "a3a", "slot": "midday", "name": {"en": "Chiayi lunch {{嘉義午餐}}", "fr": "Déjeuner à Chiayi {{嘉義午餐}}"}, "places": [
+          {"id": "p3a1", "name": {"en": "Penshui Turkey Rice", "fr": "Riz à la dinde Penshui"}, "zh": "噴水雞肉飯", "desc": {"en": "The classic turkey rice, by the central fountain.", "fr": "Le riz à la dinde classique, près de la fontaine centrale."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "噴水雞肉飯 嘉義"},
+          {"id": "p3a2", "name": {"en": "Hinoki Village", "fr": "Village Hinoki"}, "zh": "檜意森活村", "desc": {"en": "Japanese-era wooden houses, an easy stroll after lunch.", "fr": "Maisons en bois de l'époque japonaise, balade facile après le déjeuner."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "Hinoki Village Chiayi"}
+        ]},
+        {"id": "a3b", "slot": "afternoon", "name": {"en": "Alishan / Xiding / Fenqihu {{阿里山・隙頂・奮起湖}}", "fr": "Alishan / Xiding / Fenqihu {{阿里山・隙頂・奮起湖}}"}, "places": [
+          {"id": "p3b1", "name": {"en": "Fenqihu Old Street", "fr": "Vieille rue de Fenqihu"}, "zh": "奮起湖老街", "desc": {"en": "Old railway town with famous lunch boxes {{便當}} and short forest walks.", "fr": "Ancien village ferroviaire, célèbres bento {{便當}} et courtes balades en forêt."}, "tag": {"en": "Optional", "fr": "Optionnel"}, "tagType": "optional", "maps": "Fenqihu Old Street"},
+          {"id": "p3b2", "name": {"en": "Eryanping Trail", "fr": "Sentier d'Eryanping"}, "zh": "二延平步道", "desc": {"en": "Short trail (~30 min) with tea fields and sea-of-clouds views.", "fr": "Court sentier (~30 min) avec champs de thé et mer de nuages."}, "tag": {"en": "Viewpoint", "fr": "Point de vue"}, "tagType": "view", "maps": "二延平步道"},
+          {"id": "p3b3", "name": {"en": "Xiding tea plantations", "fr": "Plantations de thé de Xiding"}, "zh": "隙頂茶園", "desc": {"en": "Tea terraces; some farms offer tastings.", "fr": "Terrasses de thé ; dégustations dans certaines fermes."}, "tag": {"en": "To confirm", "fr": "À confirmer"}, "tagType": "confirm", "maps": "隙頂 茶園"}
+        ]}
+      ]
+    },
+    {
+      "id": "d4", "date": "2027-04-10",
+      "title": {"en": "Mianyue Line (conditional), down to Tainan {{眠月線・台南}}", "fr": "Ligne Mianyue (sous réserve), descente vers Tainan {{眠月線・台南}}"},
+      "stay": {"en": "Tainan {{台南}} (night 1/2)", "fr": "Tainan {{台南}} (nuit 1/2)"},
+      "transport": {"en": "Drive down toward Tainan (~2-2.5h) with rest stops.", "fr": "Route vers Tainan (~2h-2h30) avec pauses."},
+      "slots": {
+        "morning": {"en": "Early hike on the Mianyue Line {{眠月線}}, or a gentle forest walk as the alternative.", "fr": "Randonnée matinale sur la ligne Mianyue {{眠月線}}, ou balade douce en forêt en alternative."},
+        "midday": {"en": "Simple lunch and rest on the way down.", "fr": "Déjeuner simple et pause en descendant."},
+        "afternoon": {"en": "Drive toward Tainan with rest stops.", "fr": "Route vers Tainan avec pauses."},
+        "evening": {"en": "Tainan night market {{夜市}} or a traditional banquet-style Taiwanese dinner {{辦桌感台菜}}.", "fr": "Marché de nuit de Tainan {{夜市}} ou dîner taïwanais façon banquet {{辦桌感台菜}}."}
+      },
+      "notes": {"en": "It's Saturday: Garden Night Market {{花園夜市}} is open (Thu, Sat, Sun only).", "fr": "C'est samedi : le marché de nuit Garden {{花園夜市}} est ouvert (jeu., sam., dim. uniquement)."},
+      "alert": {"en": "Conditional {{視情況而定}}: the Mianyue Line depends on the permit lottery {{抽籤}}, trail status, weather, and everyone's comfort with heights, exposed sections, bridges and a long hiking effort. If any of these is a no, we do the gentle alternative: the Giant Tree Trail {{巨木群棧道}} and Sister Ponds {{姊妹潭}} (flat boardwalks, about 1h). Nobody has to do the hike: splitting into two groups is fine.", "fr": "Sous réserve {{視情況而定}} : la ligne Mianyue dépend du tirage au sort des permis {{抽籤}}, de l'état du sentier, de la météo et du confort de chacun avec le vide, les passages exposés, les ponts et l'effort de marche. Si l'un de ces points coince, on fait l'alternative douce : le sentier des arbres géants {{巨木群棧道}} et les étangs des Sœurs {{姊妹潭}} (passerelles plates, environ 1 h). Personne n'est obligé de faire la rando : on peut se séparer en deux groupes."},
+      "areas": [
+        {"id": "a4a", "slot": "morning", "name": {"en": "Alishan forest {{阿里山森林}}", "fr": "Forêt d'Alishan {{阿里山森林}}"}, "places": [
+          {"id": "p4a1", "name": {"en": "Mianyue Line Trail", "fr": "Sentier de la ligne Mianyue"}, "zh": "眠月線", "desc": {"en": "Old logging railway with tunnels and bridges, about 5-7h return. Permit lottery required.", "fr": "Ancienne voie forestière avec tunnels et ponts, environ 5-7 h aller-retour. Permis par tirage au sort."}, "tag": {"en": "To confirm", "fr": "À confirmer"}, "tagType": "confirm", "maps": "眠月線 阿里山"},
+          {"id": "p4a2", "name": {"en": "Giant Tree Trail", "fr": "Sentier des arbres géants"}, "zh": "阿里山巨木群棧道", "desc": {"en": "Flat boardwalk among ancient cypress trees. The gentle alternative.", "fr": "Passerelle plate parmi des cyprès millénaires. L'alternative douce."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "阿里山巨木群棧道"},
+          {"id": "p4a3", "name": {"en": "Sister Ponds", "fr": "Étangs des Sœurs"}, "zh": "姊妹潭", "desc": {"en": "Two small ponds on an easy loop, lovely in the morning mist.", "fr": "Deux petits étangs sur une boucle facile, superbes dans la brume du matin."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "姊妹潭 阿里山"}
+        ]},
+        {"id": "a4b", "slot": "evening", "name": {"en": "First evening in Tainan {{台南第一晚}}", "fr": "Premier soir à Tainan {{台南第一晚}}"}, "places": [
+          {"id": "p4b1", "name": {"en": "Garden Night Market", "fr": "Marché de nuit Garden"}, "zh": "花園夜市", "desc": {"en": "Huge open-air market, Thu / Sat / Sun only.", "fr": "Immense marché en plein air, jeu. / sam. / dim. uniquement."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "花園夜市 台南"},
+          {"id": "p4b2", "name": {"en": "A-Xia Restaurant", "fr": "Restaurant A-Xia"}, "zh": "阿霞飯店", "desc": {"en": "Historic Tainan banquet dishes; book ahead.", "fr": "Plats de banquet historiques de Tainan ; réserver à l'avance."}, "tag": {"en": "To confirm", "fr": "À confirmer"}, "tagType": "confirm", "maps": "阿霞飯店 台南"}
+        ]}
+      ]
+    },
+    {
+      "id": "d5", "date": "2027-04-11",
+      "title": {"en": "Tainan: Anping & temples {{安平・廟宇}}", "fr": "Tainan : Anping et temples {{安平・廟宇}}"},
+      "stay": {"en": "Tainan {{台南}} (night 2/2)", "fr": "Tainan {{台南}} (nuit 2/2)"},
+      "transport": {"en": "Walk / Uber. The car stays parked at the hotel: narrow lanes and tight parking in central Tainan {{市區巷弄窄、停車不易}}.", "fr": "À pied / Uber. La voiture reste à l'hôtel : ruelles étroites et stationnement difficile au centre de Tainan {{市區巷弄窄、停車不易}}."},
+      "slots": {
+        "morning": {"en": "Sicao Green Tunnel boat ride {{四草綠色隧道}} and local temples {{廟宇}}.", "fr": "Balade en bateau dans le tunnel vert de Sicao {{四草綠色隧道}} et temples locaux {{廟宇}}."},
+        "midday": {"en": "Tainan snacks and cuisine {{台南小吃}}.", "fr": "Snacks et cuisine de Tainan {{台南小吃}}."},
+        "afternoon": {"en": "Anping Old Street {{安平老街}} and historic sites {{歷史古蹟}}.", "fr": "Vieille rue d'Anping {{安平老街}} et sites historiques {{歷史古蹟}}."},
+        "evening": {"en": "Character restaurant, then tea or a local cocktail bar (about 21-28°C, dry and sunny).", "fr": "Restaurant de caractère, puis thé ou bar à cocktails local (environ 21-28 °C, sec et ensoleillé)."}
+      },
+      "notes": {"en": "Tainan is Taiwan's food capital: small portions, many stops! Hat and water for the afternoon.", "fr": "Tainan est la capitale gastronomique de Taïwan : petites portions, nombreux arrêts ! Chapeau et eau pour l'après-midi."},
+      "alert": {"en": "", "fr": ""},
+      "areas": [
+        {"id": "a5a", "slot": "morning", "name": {"en": "Tainan: Sicao & temples {{四草・廟宇}}", "fr": "Tainan : Sicao et temples {{四草・廟宇}}"}, "places": [
+          {"id": "p5a1", "name": {"en": "Sicao Green Tunnel", "fr": "Tunnel vert de Sicao"}, "zh": "四草綠色隧道", "desc": {"en": "30-minute boat ride under a mangrove canopy; seated and very easy.", "fr": "30 minutes de bateau sous une voûte de mangrove ; assis et très facile."}, "tag": {"en": "Easy", "fr": "Facile"}, "tagType": "easy", "maps": "四草綠色隧道"},
+          {"id": "p5a2", "name": {"en": "Tainan Confucius Temple", "fr": "Temple de Confucius de Tainan"}, "zh": "台南孔廟", "desc": {"en": "Taiwan's first Confucian temple, with calm courtyards.", "fr": "Premier temple confucéen de Taïwan, aux cours paisibles."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "台南孔廟"},
+          {"id": "p5a3", "name": {"en": "Grand Matsu Temple", "fr": "Grand temple de Matsu"}, "zh": "大天后宮", "desc": {"en": "Ornate temple to Matsu, goddess of the sea.", "fr": "Temple richement décoré dédié à Matsu, déesse de la mer."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "大天后宮 台南"}
+        ]},
+        {"id": "a5b", "slot": "midday", "name": {"en": "Tainan snacks {{台南小吃}}", "fr": "Snacks de Tainan {{台南小吃}}"}, "places": [
+          {"id": "p5b1", "name": {"en": "Du Hsiao Yueh", "fr": "Du Hsiao Yueh"}, "zh": "度小月擔仔麵", "desc": {"en": "The original danzai noodles, since 1895.", "fr": "Les nouilles danzai d'origine, depuis 1895."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "度小月擔仔麵 台南"},
+          {"id": "p5b2", "name": {"en": "Tainan beef soup", "fr": "Soupe de bœuf de Tainan"}, "zh": "台南牛肉湯", "desc": {"en": "Fresh beef in hot broth, a Tainan classic.", "fr": "Bœuf frais dans un bouillon chaud, un classique de Tainan."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "台南 牛肉湯"}
+        ]},
+        {"id": "a5c", "slot": "afternoon", "name": {"en": "Tainan: Anping {{安平}}", "fr": "Tainan : Anping {{安平}}"}, "places": [
+          {"id": "p5c1", "name": {"en": "Anping Old Street", "fr": "Vieille rue d'Anping"}, "zh": "安平老街", "desc": {"en": "Snacks, shrimp crackers and old shops.", "fr": "Snacks, chips de crevettes et vieilles boutiques."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "安平老街"},
+          {"id": "p5c2", "name": {"en": "Anping Tree House", "fr": "Maison-arbre d'Anping"}, "zh": "安平樹屋", "desc": {"en": "Old warehouse swallowed by banyan roots.", "fr": "Ancien entrepôt envahi par les racines de banians."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "安平樹屋"},
+          {"id": "p5c3", "name": {"en": "Anping Old Fort", "fr": "Vieux fort d'Anping"}, "zh": "安平古堡", "desc": {"en": "17th-century Dutch fort; short climb for the view.", "fr": "Fort hollandais du XVIIe siècle ; courte montée pour la vue."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "安平古堡"}
+        ]},
+        {"id": "a5d", "slot": "evening", "name": {"en": "Tainan evening {{台南夜晚}}", "fr": "Soirée à Tainan {{台南夜晚}}"}, "places": [
+          {"id": "p5d1", "name": {"en": "Shennong Street", "fr": "Rue Shennong"}, "zh": "神農街", "desc": {"en": "Lantern-lit lane with small bars and cafes.", "fr": "Ruelle éclairée de lanternes, petits bars et cafés."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "神農街 台南"}
+        ]}
+      ]
+    },
+    {
+      "id": "d6", "date": "2027-04-12",
+      "title": {"en": "South to Kenting {{前往墾丁}}", "fr": "Cap au sud vers Kenting {{前往墾丁}}"},
+      "stay": {"en": "Kenting {{墾丁}} (night 1/2)", "fr": "Kenting {{墾丁}} (nuit 1/2)"},
+      "transport": {"en": "Drive Tainan → Kenting (~2.5h).", "fr": "Route Tainan → Kenting (~2h30)."},
+      "slots": {
+        "morning": {"en": "Leave Tainan, with rest stops.", "fr": "Départ de Tainan, avec pauses."},
+        "midday": {"en": "Seafood in Donggang {{東港海鮮}} or a simple lunch on the way.", "fr": "Fruits de mer à Donggang {{東港海鮮}} ou déjeuner simple en route."},
+        "afternoon": {"en": "Arrive in Kenting: easy coastal walk, viewpoint or beach time (about 22-28°C: sun protection & water {{注意防曬與補水}}).", "fr": "Arrivée à Kenting : balade côtière facile, point de vue ou plage (environ 22-28 °C : protection solaire et hydratation {{注意防曬與補水}})."},
+        "evening": {"en": "Dinner around Hengchun {{恆春}} or Kenting, with the sea breeze.", "fr": "Dîner vers Hengchun {{恆春}} ou Kenting, avec la brise marine."}
+      },
+      "notes": {"en": "Strong sun even when cloudy: hats, sunscreen and water.", "fr": "Soleil fort même par temps nuageux : chapeaux, crème solaire et eau."},
+      "alert": {"en": "", "fr": ""},
+      "areas": [
+        {"id": "a6a", "slot": "midday", "name": {"en": "Donggang {{東港}}", "fr": "Donggang {{東港}}"}, "places": [
+          {"id": "p6a1", "name": {"en": "Huaqiao Seafood Market", "fr": "Marché aux poissons Huaqiao"}, "zh": "東港華僑市場", "desc": {"en": "Choose fresh fish downstairs and have it cooked upstairs.", "fr": "Choisir le poisson en bas, le faire cuisiner à l'étage."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "東港華僑市場"}
+        ]},
+        {"id": "a6b", "slot": "afternoon", "name": {"en": "Hengchun Peninsula / Kenting {{恆春半島・墾丁}}", "fr": "Péninsule de Hengchun / Kenting {{恆春半島・墾丁}}"}, "places": [
+          {"id": "p6b1", "name": {"en": "Longpan Park", "fr": "Parc de Longpan"}, "zh": "龍磐公園", "desc": {"en": "Grassy clifftops with wide ocean views; flat walking.", "fr": "Falaises herbeuses avec vue sur l'océan ; marche à plat."}, "tag": {"en": "Ocean view", "fr": "Vue sur l'océan"}, "tagType": "view", "maps": "龍磐公園"},
+          {"id": "p6b2", "name": {"en": "Eluanbi Lighthouse", "fr": "Phare d'Eluanbi"}, "zh": "鵝鑾鼻燈塔", "desc": {"en": "White lighthouse at Taiwan's southern tip, easy park paths.", "fr": "Phare blanc à la pointe sud de Taïwan, allées faciles."}, "tag": {"en": "Ocean view", "fr": "Vue sur l'océan"}, "tagType": "view", "maps": "鵝鑾鼻燈塔"},
+          {"id": "p6b3", "name": {"en": "Baisha Beach", "fr": "Plage de Baisha"}, "zh": "白沙灣", "desc": {"en": "Quiet white-sand beach.", "fr": "Plage de sable blanc tranquille."}, "tag": {"en": "Optional / Weather", "fr": "Selon la météo"}, "tagType": "optional", "maps": "白沙灣 墾丁"}
+        ]}
+      ]
+    },
+    {
+      "id": "d7", "date": "2027-04-13",
+      "title": {"en": "Slow day on the Hengchun Peninsula {{恆春半島}}", "fr": "Journée tranquille sur la péninsule de Hengchun {{恆春半島}}"},
+      "stay": {"en": "Kenting {{墾丁}} (night 2/2)", "fr": "Kenting {{墾丁}} (nuit 2/2)"},
+      "transport": {"en": "Car around the Hengchun Peninsula / Kenting (short drives).", "fr": "Voiture autour de la péninsule de Hengchun / Kenting (courts trajets)."},
+      "slots": {
+        "morning": {"en": "Easy walk with ocean views, or beach / water activity.", "fr": "Balade facile avec vue sur l'océan, ou plage / activité nautique."},
+        "midday": {"en": "Ocean-view restaurant or local Hengchun food.", "fr": "Restaurant avec vue sur l'océan ou cuisine locale de Hengchun."},
+        "afternoon": {"en": "Sunset walk by the sea, a cafe, or Hengchun Old Street {{恆春老街}}.", "fr": "Balade au coucher du soleil, un café ou la vieille rue de Hengchun {{恆春老街}}."},
+        "evening": {"en": "Dinner in Kenting or Hengchun, relaxed evening.", "fr": "Dîner à Kenting ou Hengchun, soirée détente."}
+      },
+      "notes": {"en": "Downtime day: no fixed plan, pick one or two options.", "fr": "Journée libre : pas de programme fixe, on choisit une ou deux options."},
+      "alert": {"en": "", "fr": ""},
+      "areas": [
+        {"id": "a7a", "slot": "morning", "name": {"en": "Ocean & nature {{海景・自然}}", "fr": "Océan et nature {{海景・自然}}"}, "places": [
+          {"id": "p7a1", "name": {"en": "Kenting National Forest Recreation Area", "fr": "Parc forestier national de Kenting"}, "zh": "墾丁國家森林遊樂區", "desc": {"en": "Shady coral-rock paths and a lookout tower.", "fr": "Sentiers ombragés sur roche corallienne et tour d'observation."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "墾丁國家森林遊樂區"},
+          {"id": "p7a2", "name": {"en": "Houbihu Harbour", "fr": "Port de Houbihu"}, "zh": "後壁湖", "desc": {"en": "Glass-bottom boats, snorkelling and very fresh sashimi.", "fr": "Bateaux à fond de verre, snorkeling et sashimis ultra-frais."}, "tag": {"en": "Optional / Weather", "fr": "Selon la météo"}, "tagType": "optional", "maps": "後壁湖漁港"},
+          {"id": "p7a3", "name": {"en": "Nanwan Beach", "fr": "Plage de Nanwan"}, "zh": "南灣", "desc": {"en": "Long sandy bay with easy swimming.", "fr": "Longue baie de sable, baignade facile."}, "tag": {"en": "Ocean view", "fr": "Vue sur l'océan"}, "tagType": "view", "maps": "南灣 墾丁"}
+        ]},
+        {"id": "a7b", "slot": "afternoon", "name": {"en": "Sunset & old town {{夕陽・古城}}", "fr": "Coucher de soleil et vieille ville {{夕陽・古城}}"}, "places": [
+          {"id": "p7b1", "name": {"en": "Guanshan sunset viewpoint", "fr": "Point de vue de Guanshan"}, "zh": "關山夕照", "desc": {"en": "Famous sunset spot above the coast.", "fr": "Célèbre point de vue pour le coucher du soleil."}, "tag": {"en": "Ocean view", "fr": "Vue sur l'océan"}, "tagType": "view", "maps": "關山 恆春"},
+          {"id": "p7b2", "name": {"en": "Hengchun Old Town", "fr": "Vieille ville de Hengchun"}, "zh": "恆春古城", "desc": {"en": "Old city gates and small food streets.", "fr": "Anciennes portes de la ville et petites rues gourmandes."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "恆春古城"}
+        ]}
+      ]
+    },
+    {
+      "id": "d8", "date": "2027-04-14",
+      "title": {"en": "Back to Taipei by HSR {{高鐵回台北}}", "fr": "Retour à Taipei en TGV {{高鐵回台北}}"},
+      "stay": {"en": "Taipei {{台北}}", "fr": "Taipei {{台北}}"},
+      "transport": {"en": "Drive to HSR Zuoying (~2h) to return the car {{左營還車}}, then HSR to Taipei (~1.5h) {{高鐵回台北}}.", "fr": "Route jusqu'à la gare HSR de Zuoying (~2h) pour rendre la voiture {{左營還車}}, puis TGV vers Taipei (~1h30) {{高鐵回台北}}."},
+      "slots": {
+        "morning": {"en": "Pack up; quick coastal stop if time allows.", "fr": "Bagages ; petit arrêt sur la côte si le temps le permet."},
+        "midday": {"en": "Simple lunch on the way, at the station or in transit.", "fr": "Déjeuner simple en route, en gare ou pendant le trajet."},
+        "afternoon": {"en": "Leave Kenting by 12:00 at the latest to return the car at Zuoying and catch the HSR, arriving in Taipei before evening {{傍晚前回到台北}}.", "fr": "Quitter Kenting au plus tard à 12h00 pour rendre la voiture à Zuoying et prendre le TGV, arrivée à Taipei avant la soirée {{傍晚前回到台北}}."},
+        "evening": {"en": "Dinner in Taipei.", "fr": "Dîner à Taipei."}
+      },
+      "notes": {"en": "Fixed-time day: leave Kenting by 12:00. Refuel before returning the car {{還車前加滿油}}.", "fr": "Journée à horaire fixe : départ de Kenting avant 12h00. Faire le plein avant de rendre la voiture {{還車前加滿油}}."},
+      "alert": {"en": "", "fr": ""},
+      "areas": [
+        {"id": "a8a", "slot": "evening", "name": {"en": "Taipei dinner {{台北晚餐}}", "fr": "Dîner à Taipei {{台北晚餐}}"}, "places": [
+          {"id": "p8a1", "name": {"en": "Din Tai Fung", "fr": "Din Tai Fung"}, "zh": "鼎泰豐", "desc": {"en": "Famous soup dumplings {{小籠包}}; expect a queue.", "fr": "Célèbres raviolis vapeur {{小籠包}} ; prévoir la file d'attente."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "鼎泰豐 信義店"},
+          {"id": "p8a2", "name": {"en": "Kao Chi", "fr": "Kao Chi"}, "zh": "高記", "desc": {"en": "Classic Shanghai-style dumplings, easier to book.", "fr": "Raviolis classiques façon Shanghai, réservation plus facile."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "高記 永康街"}
+        ]}
+      ]
+    },
+    {
+      "id": "d9", "date": "2027-04-15",
+      "title": {"en": "Departure {{搭機離台}}", "fr": "Départ {{搭機離台}}"},
+      "stay": {"en": "Departure: no hotel tonight {{搭機離台}}", "fr": "Départ : pas d'hôtel ce soir {{搭機離台}}"},
+      "transport": {"en": "MRT / Uber, then evening transfer to Taoyuan Airport {{桃園機場}} (~45-50 min).", "fr": "MRT / Uber, puis transfert en soirée vers l'aéroport de Taoyuan {{桃園機場}} (~45-50 min)."},
+      "slots": {
+        "morning": {"en": "Check out, store luggage at the hotel, coffee or last errands.", "fr": "Check-out, bagages à la consigne de l'hôtel, café ou dernières courses."},
+        "midday": {"en": "Light lunch in Taipei.", "fr": "Déjeuner léger à Taipei."},
+        "afternoon": {"en": "Leisurely souvenir shopping {{買伴手禮}} and final packing.", "fr": "Shopping de souvenirs tranquille {{買伴手禮}} et derniers bagages."},
+        "evening": {"en": "Head to Taoyuan Airport {{桃園機場}} for the evening flight back to Paris.", "fr": "Direction l'aéroport de Taoyuan {{桃園機場}} pour le vol du soir vers Paris."}
+      },
+      "notes": {"en": "Allow about 3h at the airport. Some airlines offer in-town check-in at Taipei Main Station {{台北車站預辦登機}}.", "fr": "Prévoir environ 3 h à l'aéroport. Certaines compagnies proposent l'enregistrement en ville à la gare de Taipei {{台北車站預辦登機}}."},
+      "alert": {"en": "", "fr": ""},
+      "areas": [
+        {"id": "a9a", "slot": "afternoon", "name": {"en": "Souvenirs {{伴手禮}}", "fr": "Souvenirs {{伴手禮}}"}, "places": [
+          {"id": "p9a1", "name": {"en": "Chia Te Bakery", "fr": "Pâtisserie Chia Te"}, "zh": "佳德糕餅", "desc": {"en": "Famous pineapple cakes {{鳳梨酥}}.", "fr": "Célèbres gâteaux à l'ananas {{鳳梨酥}}."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "佳德糕餅 南京東路"},
+          {"id": "p9a2", "name": {"en": "SunnyHills", "fr": "SunnyHills"}, "zh": "微熱山丘", "desc": {"en": "Pineapple cakes, with a free tasting and tea.", "fr": "Gâteaux à l'ananas, dégustation offerte avec du thé."}, "tag": {"en": "Local food", "fr": "Cuisine locale"}, "tagType": "food", "maps": "微熱山丘 台北"},
+          {"id": "p9a3", "name": {"en": "Dihua Street", "fr": "Rue Dihua"}, "zh": "迪化街", "desc": {"en": "Teas, dried fruit and traditional goods.", "fr": "Thés, fruits secs et produits traditionnels."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "Dihua Street Taipei"}
+        ]}
+      ]
+    }
+  ]
+}
+</script>
+
+<!-- ======================= APP ======================= -->
+<script>
+(function () {
+  'use strict';
+
+  /* Capture the untouched page source first, so "Download index.html" can rebuild it
+     with new data. (Must run before anything modifies the DOM.) */
+  const PAGE_SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+  const LS = { data: 'twTrip2027.data', fb: 'twTrip2027.feedback', prefs: 'twTrip2027.prefs' };
+  const SLOTS = ['morning', 'midday', 'afternoon', 'evening'];
+  const SLOT_ICON = { morning: '🌅', midday: '🍜', afternoon: '☀️', evening: '🌙' };
+  const SLOT_ZH = { morning: '早上', midday: '午餐', afternoon: '下午', evening: '晚上' };
+  const TAG_TYPES = ['easy', 'view', 'food', 'culture', 'optional', 'confirm'];
+  const REACTIONS = [
+    { k: 'love',  e: '❤️', label: { en: 'Love it',     fr: "J'adore" } },
+    { k: 'good',  e: '👍', label: { en: 'Sounds good', fr: 'Bonne idée' } },
+    { k: 'maybe', e: '🤔', label: { en: 'Maybe',       fr: 'À voir' } },
+    { k: 'tired', e: '😅', label: { en: 'Too tiring',  fr: 'Trop sportif' } }
+  ];
+
+  /* ---------- UI text (EN / FR) ---------- */
+  const T = {
+    en: {
+      whoAsk: 'Who are you?', feedbackBtn: 'Feedback', editBtn: 'Organizer', exportBtn: 'Export',
+      editBanner: 'Edit mode is on. Changes are saved in this browser only. Use 📦 Export to publish them on GitHub.',
+      unpublished: 'This browser has changes that are not published yet.',
+      howto: '👋 Tap an emoji on any day or place to tell us what you think, then press 💬 Feedback to send it. No account needed!',
+      day: 'Day', stay: 'Stay', transport: 'Transport', notes: 'Key notes',
+      slot_morning: 'Morning', slot_midday: 'Midday & lunch', slot_afternoon: 'Afternoon', slot_evening: 'Evening',
+      moreOptions: 'More options', dayQ: 'What do you think of this day?', comment: 'Comment', openMaps: 'Open in Google Maps',
+      cancel: 'Cancel', save: 'Save', close: 'Close',
+      whoTitle: 'Who is giving feedback?', whoIntro: 'Tap your name. Your choices are saved on this device.', otherName: 'Or type another name',
+      commentTitle: 'Add a comment', commentPh: 'e.g. Looks lovely! / Can we take it slower?',
+      fbTitle: 'Feedback summary', fbWho: 'Feedback from', everyone: 'Everyone on this device',
+      fbHelp: 'Check the message below, then copy it or open your email.', copy: 'Copy message', copied: 'Copied!', email: 'Open email',
+      howtoLive: '👋 Tap an emoji on any day or place to tell us what you think. Everyone in the group sees it within a minute. No account needed!',
+      liveNote: 'Reactions and comments are shared with the whole group.', liveFb: '✅ Your reactions and comments are already shared live. This message is optional, for email or WhatsApp.',
+      syncFail: 'Could not reach the shared feedback sheet. Your reaction is saved here and will retry.',
+      dlFb: 'Download feedback (JSON)', importFb: 'Import feedback (JSON)', fbOverview: 'All reactions on this device',
+      noFeedback: 'No feedback yet. Tap the emoji buttons on the days and places!', msgTitle: 'Taiwan Trip feedback',
+      wholeDay: 'Whole day', emailLong: 'Long message: if the email looks cut off, use Copy and paste it into an email or WhatsApp.',
+      exportTitle: 'Export for GitHub',
+      exportSteps: '<b>To publish:</b> 1. Click <b>Download index.html</b>. 2. In your personal GitHub repo, replace index.html with it and commit. 3. Everyone sees the new plan after a refresh.',
+      settings: 'Settings', orgEmail: 'Organizer email (for the "Open email" button)', travelersL: 'Travellers (comma separated)',
+      dataUrlL: 'Optional: live data URL (JSON). Leave empty unless you set up a backend.',
+      endpointL: 'Live feedback: Google Apps Script web app URL (https://script.google.com/macros/s/.../exec). Leave empty to keep feedback on each device.',
+      applySettings: 'Save settings', dataJson: 'Itinerary data (JSON)',
+      copyJson: 'Copy JSON', dlJson: 'Download JSON', importJson: 'Import JSON', dlHtml: 'Download index.html', copyHtml: 'Copy index.html',
+      reset: 'Reset to published version', resetConfirm: 'Discard all changes in this browser and go back to the published itinerary?',
+      importOk: 'Imported.', importBad: 'That file does not look right.', saved: 'Saved.',
+      zhHint: 'Tip: wrap Chinese in {{ }} so it shows as a 中文 note and can be hidden, e.g. Night market {{夜市}}. Leave FR empty to reuse the EN text.',
+      editDay: 'Edit day', addDay: '+ Add a day', delDay: 'Delete this day?', addArea: '+ Add an area', editArea: 'Edit area',
+      delArea: 'Delete this area and all its places?', addPlace: '+ Add a place', editPlace: 'Edit place', delPlace: 'Delete this place?',
+      editHeader: '✎ Edit header', newDay: 'New day', newArea: 'New area', newPlace: 'New place',
+      f_date: 'Date', f_title: 'Title', f_stay: 'Stay 住宿', f_transport: 'Transport 交通', f_notes: 'Key notes 備註',
+      f_alert: 'Warning / conditional box (leave empty for none)', f_areaName: 'Area name', f_slot: 'Show under',
+      f_afterSlots: 'After the time slots', f_pname: 'Place name', f_pzh: 'Chinese name 中文', f_desc: 'Short description',
+      f_tag: 'Tag (e.g. Easy walk)', f_tagType: 'Tag colour', f_maps: 'Google Maps: search words or a full maps URL',
+      f_hTitle: 'Trip title', f_hTitleZh: 'Chinese title', f_hDates: 'Dates', f_hLength: 'Length', f_pacing: 'Pacing summary', f_flexible: 'Flexible note',
+      tt_easy: 'Green · easy', tt_view: 'Blue · view', tt_food: 'Orange · food', tt_culture: 'Purple · culture', tt_optional: 'Grey · optional', tt_confirm: 'Amber · to confirm',
+      sendMine: '📨 Send my feedback', footer: 'Plan last updated', deviceNote: 'Your reactions stay on this device until you send them.',
+      planUpdated: 'The plan was just updated.'
+    },
+    fr: {
+      whoAsk: 'Qui êtes-vous ?', feedbackBtn: 'Avis', editBtn: 'Organisation', exportBtn: 'Exporter',
+      editBanner: "Mode édition activé. Les modifications sont enregistrées dans ce navigateur uniquement. Utilisez 📦 Exporter pour les publier sur GitHub.",
+      unpublished: "Ce navigateur contient des modifications pas encore publiées.",
+      howto: "👋 Touchez un emoji sur une journée ou un lieu pour donner votre avis, puis appuyez sur 💬 Avis pour l'envoyer. Aucun compte nécessaire !",
+      day: 'Jour', stay: 'Hébergement', transport: 'Transport', notes: 'À noter',
+      slot_morning: 'Matin', slot_midday: 'Midi & déjeuner', slot_afternoon: 'Après-midi', slot_evening: 'Soirée',
+      moreOptions: "Autres options", dayQ: 'Que pensez-vous de cette journée ?', comment: 'Commentaire', openMaps: 'Ouvrir dans Google Maps',
+      cancel: 'Annuler', save: 'Enregistrer', close: 'Fermer',
+      whoTitle: 'Qui donne son avis ?', whoIntro: 'Touchez votre prénom. Vos choix sont enregistrés sur cet appareil.', otherName: 'Ou tapez un autre prénom',
+      commentTitle: 'Ajouter un commentaire', commentPh: 'ex. Ça a l’air super ! / Peut-on ralentir le rythme ?',
+      fbTitle: 'Résumé des avis', fbWho: 'Avis de', everyone: 'Tout le monde sur cet appareil',
+      fbHelp: 'Vérifiez le message ci-dessous, puis copiez-le ou ouvrez votre e-mail.', copy: 'Copier le message', copied: 'Copié !', email: "Ouvrir l'e-mail",
+      howtoLive: "👋 Touchez un emoji sur une journée ou un lieu pour donner votre avis. Tout le groupe le voit en moins d'une minute. Aucun compte nécessaire !",
+      liveNote: 'Les réactions et commentaires sont partagés avec tout le groupe.', liveFb: "✅ Vos réactions et commentaires sont déjà partagés en direct. Ce message est facultatif, pour l'e-mail ou WhatsApp.",
+      syncFail: "Impossible de joindre le tableau partagé. Votre réaction est gardée ici et sera renvoyée.",
+      dlFb: 'Télécharger les avis (JSON)', importFb: 'Importer des avis (JSON)', fbOverview: 'Toutes les réactions sur cet appareil',
+      noFeedback: "Pas encore d'avis. Touchez les emojis sur les journées et les lieux !", msgTitle: 'Avis sur le voyage à Taïwan',
+      wholeDay: 'Journée entière', emailLong: "Message long : si l'e-mail semble coupé, utilisez Copier puis collez-le dans un e-mail ou WhatsApp.",
+      exportTitle: 'Exporter pour GitHub',
+      exportSteps: '<b>Pour publier :</b> 1. Cliquez sur <b>Télécharger index.html</b>. 2. Dans votre dépôt GitHub personnel, remplacez index.html et validez (commit). 3. Tout le monde voit le nouveau programme après actualisation.',
+      settings: 'Réglages', orgEmail: "E-mail de l'organisateur (pour le bouton « Ouvrir l'e-mail »)", travelersL: 'Voyageurs (séparés par des virgules)',
+      dataUrlL: "Optionnel : URL de données en direct (JSON). Laisser vide sans backend.",
+      endpointL: "Avis en direct : URL de l'application Web Google Apps Script (https://script.google.com/macros/s/.../exec). Laisser vide pour garder les avis sur chaque appareil.",
+      applySettings: 'Enregistrer les réglages', dataJson: 'Données du programme (JSON)',
+      copyJson: 'Copier le JSON', dlJson: 'Télécharger le JSON', importJson: 'Importer un JSON', dlHtml: 'Télécharger index.html', copyHtml: 'Copier index.html',
+      reset: 'Revenir à la version publiée', resetConfirm: 'Effacer toutes les modifications de ce navigateur et revenir au programme publié ?',
+      importOk: 'Importé.', importBad: "Ce fichier ne semble pas correct.", saved: 'Enregistré.',
+      zhHint: "Astuce : entourez le chinois de {{ }} pour l'afficher comme note 中文 masquable, ex. Marché de nuit {{夜市}}. Laissez FR vide pour reprendre le texte EN.",
+      editDay: 'Modifier la journée', addDay: '+ Ajouter une journée', delDay: 'Supprimer cette journée ?', addArea: '+ Ajouter une zone', editArea: 'Modifier la zone',
+      delArea: 'Supprimer cette zone et tous ses lieux ?', addPlace: '+ Ajouter un lieu', editPlace: 'Modifier le lieu', delPlace: 'Supprimer ce lieu ?',
+      editHeader: "✎ Modifier l'en-tête", newDay: 'Nouvelle journée', newArea: 'Nouvelle zone', newPlace: 'Nouveau lieu',
+      f_date: 'Date', f_title: 'Titre', f_stay: 'Hébergement 住宿', f_transport: 'Transport 交通', f_notes: 'À noter 備註',
+      f_alert: 'Encadré avertissement / sous réserve (vide = aucun)', f_areaName: 'Nom de la zone', f_slot: 'Afficher sous',
+      f_afterSlots: 'Après les créneaux', f_pname: 'Nom du lieu', f_pzh: 'Nom chinois 中文', f_desc: 'Description courte',
+      f_tag: 'Étiquette (ex. Balade facile)', f_tagType: "Couleur de l'étiquette", f_maps: 'Google Maps : mots de recherche ou URL complète',
+      f_hTitle: 'Titre du voyage', f_hTitleZh: 'Titre chinois', f_hDates: 'Dates', f_hLength: 'Durée', f_pacing: 'Rythme', f_flexible: 'Note de flexibilité',
+      tt_easy: 'Vert · facile', tt_view: 'Bleu · vue', tt_food: 'Orange · cuisine', tt_culture: 'Violet · culture', tt_optional: 'Gris · optionnel', tt_confirm: 'Ambre · à confirmer',
+      sendMine: '📨 Envoyer mon avis', footer: 'Programme mis à jour le', deviceNote: "Vos réactions restent sur cet appareil jusqu'à leur envoi.",
+      planUpdated: 'Le programme vient d’être mis à jour.'
+    }
+  };
+
+  /* ---------- Storage helpers ---------- */
+  function loadJSON(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function storeJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { toast('Storage full / unavailable'); } }
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  const EMBEDDED = JSON.parse(document.getElementById('trip-data').textContent);
+  let prefs = Object.assign({ lang: 'en', zh: true, edit: false, who: '' }, loadJSON(LS.prefs, {}));
+  let fb = loadJSON(LS.fb, {});          // { itemId: { personName: { e: 'love', c: 'comment', t: timestamp } } }
+  let data = loadData();
+
+  /* Local organizer edits win only if they are newer than the published (embedded) data. */
+  function loadData() {
+    const local = loadJSON(LS.data, null);
+    if (local && local.days && String(local.updated) >= String(EMBEDDED.updated)) return local;
+    return clone(EMBEDDED);
+  }
+  const hasLocalEdits = () => !!localStorage.getItem(LS.data) && data.updated !== EMBEDDED.updated;
+  function saveData() { data.updated = new Date().toISOString(); storeJSON(LS.data, data); render(); }
+  const saveFb = () => storeJSON(LS.fb, fb);
+  const savePrefs = () => storeJSON(LS.prefs, prefs);
+
+  /* ---------- Text helpers ---------- */
+  const t = k => (T[prefs.lang] && T[prefs.lang][k]) || T.en[k] || k;
+  const L = o => !o ? '' : (typeof o === 'string' ? o : (o[prefs.lang] || o.en || ''));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* {{中文}} -> toggleable Chinese annotation */
+  const rich = s => esc(s).replace(/\{\{(.+?)\}\}/g, '<span class="zh">$1</span>');
+  /* Plain text for messages: keep Chinese only if the toggle is on */
+  const plain = s => String(s || '').replace(/\s*\{\{(.+?)\}\}/g, prefs.zh ? ' $1' : '').trim();
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  function parseD(s) { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); }
+  function fmtDate(s, opts) {
+    try { return cap(parseD(s).toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB', opts || { weekday: 'long', day: 'numeric', month: 'long' })); }
+    catch (e) { return s; }
+  }
+  function addDays(s, n) {
+    const d = parseD(s); d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  /* Only http(s) URLs are used as-is; anything else becomes a Maps search query. */
+  function mapsUrl(q) {
+    q = String(q || '').trim();
+    if (/^https?:\/\//i.test(q)) return q;
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  }
+  function get(o, p) { return p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o); }
+  function set(o, p, v) {
+    const ks = p.split('.'); let c = o;
+    ks.slice(0, -1).forEach(k => { if (c[k] == null || typeof c[k] !== 'object') c[k] = {}; c = c[k]; });
+    c[ks[ks.length - 1]] = v;
+  }
+
+  /* ======================= RENDER ======================= */
+  function render() {
+    document.documentElement.lang = prefs.lang;
+    document.body.classList.toggle('no-zh', !prefs.zh);
+    document.body.classList.toggle('editing', !!prefs.edit);
+    document.title = L(data.meta.title) + ' · ' + L(data.meta.dates);
+    const y = window.scrollY;
+    document.getElementById('app').innerHTML =
+      renderTop() +
+      '<div class="wrap">' + renderHero() + '</div>' +
+      '<main class="wrap days">' + data.days.map(renderDay).join('') +
+      (prefs.edit ? `<div><button class="eb big" data-act="day-add">${t('addDay')}</button></div>` : '') +
+      '</main>' + renderFooter() + renderFab();
+    window.scrollTo(0, y);
+  }
+
+  function renderTop() {
+    const nav = data.days.map((d, i) =>
+      `<a href="#day-${esc(d.id)}"><b>${i + 1}</b>${esc(fmtDate(d.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</a>`).join('');
+    return `<header class="topbar"><div class="topbar-in">
+      <div class="brand">🧭 ${esc(L(data.meta.title))} <span class="zh">${esc(data.meta.titleZh || '')}</span></div>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Language">
+          <button data-act="lang" data-v="en" class="${prefs.lang === 'en' ? 'on' : ''}" aria-pressed="${prefs.lang === 'en'}">EN</button>
+          <button data-act="lang" data-v="fr" class="${prefs.lang === 'fr' ? 'on' : ''}" aria-pressed="${prefs.lang === 'fr'}">FR</button>
+        </div>
+        <button data-act="zh" class="tool ${prefs.zh ? 'on' : ''}" aria-pressed="${prefs.zh}">中文 ${prefs.zh ? '✓' : '✕'}</button>
+        <button data-act="who" class="tool">👤 ${esc(prefs.who || t('whoAsk'))}</button>
+        <button data-act="feedback" class="tool primary">💬 ${t('feedbackBtn')}</button>
+        <button data-act="edit" class="tool ${prefs.edit ? 'on' : ''}" aria-pressed="${!!prefs.edit}">✏️ ${t('editBtn')}</button>
+        ${prefs.edit ? `<button data-act="export" class="tool">📦 ${t('exportBtn')}</button>` : ''}
+      </div></div>
+      <nav class="daynav" aria-label="Days">${nav}</nav></header>`;
+  }
+
+  function renderHero() {
+    const m = data.meta;
+    return `<section class="hero">
+      <p class="kicker">${esc(L(m.dates))} · ${esc(L(m.length))}</p>
+      <h1>${esc(L(m.title))} <span class="zh">${esc(m.titleZh || '')}</span></h1>
+      <p class="lead">${rich(L(m.pacing))}</p>
+      <div class="note flex">🌱 ${rich(L(m.flexible))}</div>
+      <div class="note howto">${esc(t(isLive() ? 'howtoLive' : 'howto'))}</div>
+      ${prefs.edit ? `<div class="note edit">✏️ ${esc(t('editBanner'))}${hasLocalEdits() ? '<br><b>⚠️ ' + esc(t('unpublished')) + '</b>' : ''}
+        <div style="margin-top:8px"><button class="eb" data-act="meta-edit">${t('editHeader')}</button></div></div>` : ''}
+    </section>`;
+  }
+
+  function renderDay(d, di) {
+    const areaHtml = slot => (d.areas || []).map((a, ai) => ((a.slot || '') === slot ? renderArea(d, di, a, ai) : '')).join('');
+    const general = areaHtml('');
+    let h = `<article class="day" id="day-${esc(d.id)}">
+      <header class="day-head">
+        <div class="day-num">${t('day')}<b>${di + 1}</b></div>
+        <div class="grow"><div class="day-date">${esc(fmtDate(d.date))}</div><h2>${rich(L(d.title))}</h2></div>
+        <span class="etools"><button class="eb" data-act="day-edit" data-di="${di}">✎ ${t('editDay')}</button>
+          <button class="eb del" data-act="day-del" data-di="${di}" aria-label="Delete">🗑</button></span>
+      </header>
+      <div class="facts">
+        <div class="fact"><div class="label">🛏 ${t('stay')} <span class="zh">住宿</span></div>${rich(L(d.stay))}</div>
+        <div class="fact"><div class="label">🚆 ${t('transport')} <span class="zh">交通</span></div>${rich(L(d.transport))}</div>
+      </div>`;
+    if (L(d.alert)) h += `<div class="alert" role="note"><strong>⚠️</strong> ${rich(L(d.alert))}</div>`;
+    h += '<div class="slots">' + SLOTS.map(k => `<section class="slot">
+        <div class="slot-l">${SLOT_ICON[k]} ${t('slot_' + k)} <span class="zh">${SLOT_ZH[k]}</span></div>
+        <div><p>${rich(L(d.slots && d.slots[k]))}</p>${areaHtml(k)}</div></section>`).join('') + '</div>';
+    if (general || prefs.edit) {
+      h += `<div class="extra">${general ? `<div class="label" style="margin-top:8px">${t('moreOptions')}</div>` + general : ''}
+        <span class="etools" style="margin-top:10px"><button class="eb" data-act="area-add" data-di="${di}">${t('addArea')}</button></span></div>`;
+    }
+    if (L(d.notes)) h += `<div class="keynotes"><div class="label">📝 ${t('notes')} <span class="zh">備註</span></div>${rich(L(d.notes))}</div>`;
+    h += `<div class="day-fb"><div class="fb-q">${t('dayQ')}</div>${reactBar(d.id, false)}</div></article>`;
+    return h;
+  }
+
+  function renderArea(d, di, a, ai) {
+    const n = (d.areas || []).length;
+    return `<div class="area"><div class="area-head"><span aria-hidden="true">📍</span><h3>${rich(L(a.name))}</h3>
+      <span class="etools">
+        <button class="eb" data-act="area-up" data-di="${di}" data-ai="${ai}" ${ai === 0 ? 'disabled' : ''} aria-label="Up">↑</button>
+        <button class="eb" data-act="area-down" data-di="${di}" data-ai="${ai}" ${ai === n - 1 ? 'disabled' : ''} aria-label="Down">↓</button>
+        <button class="eb" data-act="area-edit" data-di="${di}" data-ai="${ai}">✎</button>
+        <button class="eb del" data-act="area-del" data-di="${di}" data-ai="${ai}" aria-label="Delete">🗑</button></span></div>
+      <div class="places">${(a.places || []).map((p, pi) => renderPlace(di, ai, p, pi, a.places.length)).join('')}</div>
+      <span class="etools" style="margin-top:10px"><button class="eb" data-act="place-add" data-di="${di}" data-ai="${ai}">${t('addPlace')}</button></span>
+    </div>`;
+  }
+
+  function renderPlace(di, ai, p, pi, n) {
+    const tagType = TAG_TYPES.includes(p.tagType) ? p.tagType : 'optional';
+    const q = p.maps || ((p.name && p.name.en) || '') + ' ' + (p.zh || '');
+    return `<div class="place">
+      <div class="place-name">${esc(L(p.name))} ${p.zh ? `<span class="zh">${esc(p.zh)}</span>` : ''}</div>
+      ${L(p.tag) ? `<span class="tag t-${tagType}">${esc(L(p.tag))}</span>` : ''}
+      ${L(p.desc) ? `<p class="place-desc">${rich(L(p.desc))}</p>` : ''}
+      <a class="maps" href="${esc(mapsUrl(q))}" target="_blank" rel="noopener noreferrer">🗺️ ${t('openMaps')}</a>
+      ${reactBar(p.id, true)}
+      <span class="etools">
+        <button class="eb" data-act="place-up" data-di="${di}" data-ai="${ai}" data-pi="${pi}" ${pi === 0 ? 'disabled' : ''} aria-label="Up">↑</button>
+        <button class="eb" data-act="place-down" data-di="${di}" data-ai="${ai}" data-pi="${pi}" ${pi === n - 1 ? 'disabled' : ''} aria-label="Down">↓</button>
+        <button class="eb" data-act="place-edit" data-di="${di}" data-ai="${ai}" data-pi="${pi}">✎</button>
+        <button class="eb del" data-act="place-del" data-di="${di}" data-ai="${ai}" data-pi="${pi}" aria-label="Delete">🗑</button></span>
+    </div>`;
+  }
+
+  /* Emoji buttons + counts + who reacted + comments for one item (day or place). */
+  function reactBar(id, compact) {
+    const R = fb[id] || {};
+    const counts = {}, names = {};
+    Object.keys(R).forEach(who => { const e = R[who].e; if (e) { counts[e] = (counts[e] || 0) + 1; (names[e] = names[e] || []).push(who); } });
+    const mine = prefs.who && R[prefs.who] ? R[prefs.who].e : null;
+    let h = `<div class="rxbar ${compact ? 'compact' : ''}">` + REACTIONS.map(r =>
+      `<button class="rx ${mine === r.k ? 'on' : ''}" data-act="react" data-id="${esc(id)}" data-e="${r.k}" aria-pressed="${mine === r.k}"
+        title="${esc(L(r.label))}${names[r.k] ? ': ' + esc(names[r.k].join(', ')) : ''}">
+        <span class="rx-e" aria-hidden="true">${r.e}</span><span class="rx-l">${esc(L(r.label))}</span>${counts[r.k] ? `<span class="rx-c">${counts[r.k]}</span>` : ''}</button>`).join('') +
+      `<button class="rx rx-comment" data-act="comment" data-id="${esc(id)}">💬 <span class="rx-l">${t('comment')}</span></button></div>`;
+    const line = REACTIONS.filter(r => names[r.k]).map(r => r.e + ' ' + names[r.k].map(esc).join(', ')).join(' · ');
+    if (line) h += `<div class="who-line">${line}</div>`;
+    const cs = Object.keys(R).filter(w => R[w].c);
+    if (cs.length) h += '<ul class="comments">' + cs.map(w => `<li><b>${esc(w)}:</b> ${esc(R[w].c)}</li>`).join('') + '</ul>';
+    return h;
+  }
+
+  function renderFooter() {
+    const upd = new Date(data.updated);
+    return `<footer>${t('footer')} ${isNaN(upd) ? '' : esc(upd.toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB'))} · ${esc(t(isLive() ? 'liveNote' : 'deviceNote'))}</footer>`;
+  }
+  function renderFab() {
+    const mine = !isLive() && prefs.who && Object.keys(fb).some(id => fb[id][prefs.who]);
+    return mine ? `<button class="fab" data-act="feedback">${t('sendMine')}</button>` : '';
+  }
+
+  /* ======================= MODALS ======================= */
+  function openModal(title, body, actions, wide) {
+    const root = document.getElementById('modal-root');
+    root.innerHTML = `<div class="overlay"><div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="modal-head"><h2>${esc(title)}</h2><button class="x" aria-label="${t('close')}">✕</button></div>
+      <div class="modal-body">${body}</div><div class="modal-foot"></div></div></div>`;
+    const foot = root.querySelector('.modal-foot');
+    (actions || []).forEach(ac => {
+      const b = document.createElement('button');
+      b.className = 'btn ' + (ac.cls || ''); b.textContent = ac.label; b.onclick = () => ac.fn(root);
+      foot.appendChild(b);
+    });
+    root.querySelector('.x').onclick = closeModal;
+    root.querySelector('.overlay').addEventListener('click', ev => { if (ev.target.classList.contains('overlay')) closeModal(); });
+    document.body.classList.add('modal-open');
+    const f = root.querySelector('.modal-body input, .modal-body textarea, .modal-body button');
+    if (f) setTimeout(() => f.focus(), 30);
+    return root;
+  }
+  function closeModal() { document.getElementById('modal-root').innerHTML = ''; document.body.classList.remove('modal-open'); }
+
+  function toast(msg) {
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; el.setAttribute('role', 'status');
+    document.body.appendChild(el); setTimeout(() => el.remove(), 2200);
+  }
+  function copyText(text) {
+    const done = () => toast(t('copied'));
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(done, () => fallback());
+    fallback();
+    function fallback() {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+      ta.remove();
+    }
+  }
+  function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'application/json' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function pickFile(cb) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = () => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => cb(String(r.result)); r.readAsText(f); };
+    inp.click();
+  }
+
+  /* Generic edit form. fields: {k, label, type: 'bi'|'bita'|'text'|'date'|'select', options:[[value,label]]} */
+  function formModal(title, fields, obj, onSave) {
+    let body = `<p class="hint">${esc(t('zhHint'))}</p>`;
+    fields.forEach(f => {
+      body += `<div class="frow"><label class="flabel">${esc(f.label)}</label>`;
+      if (f.type === 'bi' || f.type === 'bita') {
+        body += '<div class="bi">' + ['en', 'fr'].map(l => {
+          const v = esc(get(obj, f.k + '.' + l) || '');
+          return `<label class="sub">${l.toUpperCase()}` + (f.type === 'bita'
+            ? `<textarea data-k="${f.k}.${l}" rows="3">${v}</textarea>` : `<input data-k="${f.k}.${l}" value="${v}">`) + '</label>';
+        }).join('') + '</div>';
+      } else if (f.type === 'select') {
+        const cur = get(obj, f.k) || '';
+        body += `<select data-k="${f.k}">` + f.options.map(o => `<option value="${esc(o[0])}" ${o[0] === cur ? 'selected' : ''}>${esc(o[1])}</option>`).join('') + '</select>';
+      } else {
+        body += `<input type="${f.type || 'text'}" data-k="${f.k}" value="${esc(get(obj, f.k) || '')}">`;
+      }
+      body += '</div>';
+    });
+    openModal(title, body, [
+      { label: t('cancel'), fn: closeModal },
+      { label: t('save'), cls: 'primary', fn: root => {
+          root.querySelectorAll('[data-k]').forEach(el => set(obj, el.dataset.k, el.value.trim()));
+          if (onSave) onSave(obj);
+          closeModal(); saveData(); toast(t('saved'));
+        } }
+    ], true);
+  }
+
+  const slotOptions = () => [['', t('f_afterSlots')]].concat(SLOTS.map(k => [k, t('slot_' + k)]));
+  const DAY_FIELDS = () => [
+    { k: 'date', label: t('f_date'), type: 'date' }, { k: 'title', label: t('f_title'), type: 'bi' },
+    { k: 'stay', label: t('f_stay'), type: 'bi' }, { k: 'transport', label: t('f_transport'), type: 'bita' }
+  ].concat(SLOTS.map(k => ({ k: 'slots.' + k, label: SLOT_ICON[k] + ' ' + t('slot_' + k), type: 'bita' })))
+   .concat([{ k: 'notes', label: t('f_notes'), type: 'bita' }, { k: 'alert', label: t('f_alert'), type: 'bita' }]);
+  const AREA_FIELDS = () => [{ k: 'name', label: t('f_areaName'), type: 'bi' }, { k: 'slot', label: t('f_slot'), type: 'select', options: slotOptions() }];
+  const PLACE_FIELDS = () => [
+    { k: 'name', label: t('f_pname'), type: 'bi' }, { k: 'zh', label: t('f_pzh'), type: 'text' },
+    { k: 'desc', label: t('f_desc'), type: 'bita' }, { k: 'tag', label: t('f_tag'), type: 'bi' },
+    { k: 'tagType', label: t('f_tagType'), type: 'select', options: TAG_TYPES.map(x => [x, t('tt_' + x)]) },
+    { k: 'maps', label: t('f_maps'), type: 'text' }
+  ];
+  const META_FIELDS = () => [
+    { k: 'title', label: t('f_hTitle'), type: 'bi' }, { k: 'titleZh', label: t('f_hTitleZh'), type: 'text' },
+    { k: 'dates', label: t('f_hDates'), type: 'bi' }, { k: 'length', label: t('f_hLength'), type: 'bi' },
+    { k: 'pacing', label: t('f_pacing'), type: 'bita' }, { k: 'flexible', label: t('f_flexible'), type: 'bita' }
+  ];
+  const sortDays = () => data.days.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const emptyBi = () => ({ en: '', fr: '' });
+
+  /* ---------- Who is reacting ---------- */
+  function whoModal(after) {
+    const names = data.meta.travelers || [];
+    const other = prefs.who && !names.includes(prefs.who) ? prefs.who : '';
+    const root = openModal(t('whoTitle'), `<p>${esc(t('whoIntro'))}</p>
+      <div class="who-grid">${names.map(n => `<button class="who-btn ${prefs.who === n ? 'on' : ''}" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <label class="sub">${esc(t('otherName'))}<input id="who-other" value="${esc(other)}" maxlength="40"></label>`,
+      [{ label: t('cancel'), fn: closeModal }, { label: t('save'), cls: 'primary', fn: r => { const v = r.querySelector('#who-other').value.trim(); if (v) pick(v); } }]);
+    root.querySelectorAll('.who-btn').forEach(b => { b.onclick = () => pick(b.dataset.name); });
+    function pick(n) { prefs.who = n; savePrefs(); closeModal(); render(); if (after) after(); }
+  }
+
+  /* ---------- Reactions & comments ---------- */
+  function react(id, e) {
+    if (!prefs.who) return whoModal(() => react(id, e));
+    fb[id] = fb[id] || {};
+    const cur = fb[id][prefs.who] || {};
+    cur.e = cur.e === e ? null : e; cur.t = Date.now();
+    if (!cur.e && !cur.c) delete fb[id][prefs.who]; else fb[id][prefs.who] = cur;
+    saveFb(); render(); pushEntry(id, prefs.who, fb[id][prefs.who] || null);
+  }
+  function commentModal(id) {
+    if (!prefs.who) return whoModal(() => commentModal(id));
+    const item = itemIndex().find(x => x.id === id);
+    const cur = (fb[id] && fb[id][prefs.who]) || {};
+    openModal(t('commentTitle'), `<p><b>${esc(item ? item.label : '')}</b></p>
+      <label class="sub">${esc(prefs.who)}<textarea id="cmt" rows="4" maxlength="600" placeholder="${esc(t('commentPh'))}">${esc(cur.c || '')}</textarea></label>`,
+      [{ label: t('cancel'), fn: closeModal }, { label: t('save'), cls: 'primary', fn: r => {
+        const c = r.querySelector('#cmt').value.trim();
+        fb[id] = fb[id] || {};
+        const v = fb[id][prefs.who] || {}; v.c = c; v.t = Date.now();
+        if (!v.e && !v.c) delete fb[id][prefs.who]; else fb[id][prefs.who] = v;
+        saveFb(); closeModal(); render(); pushEntry(id, prefs.who, fb[id][prefs.who] || null);
+      } }]);
+  }
+
+  /* Flat list of every item people can react to, in itinerary order. */
+  function itemIndex() {
+    const out = [];
+    data.days.forEach((d, di) => {
+      const dayLabel = `${t('day')} ${di + 1} · ${fmtDate(d.date, { weekday: 'short', day: 'numeric', month: 'short' })}`;
+      out.push({ id: d.id, di, dayLabel, label: dayLabel + ': ' + plain(L(d.title)), short: t('wholeDay'), kind: 'day' });
+      (d.areas || []).forEach(a => (a.places || []).forEach(p => {
+        const nm = L(p.name) + (p.zh && prefs.zh ? ' ' + p.zh : '');
+        out.push({ id: p.id, di, dayLabel, label: nm, short: nm, kind: 'place' });
+      }));
+    });
+    return out;
+  }
+  const rxById = k => REACTIONS.find(r => r.k === k);
+
+  /* Plain-text feedback message for one person (or everyone). */
+  function buildMessage(who) {
+    const all = who === '__all';
+    const lines = [t('msgTitle') + (all ? '' : ' · ' + who), ''];
+    let lastDay = -1, any = false;
+    itemIndex().forEach(it => {
+      const R = fb[it.id] || {};
+      const people = all ? Object.keys(R) : (R[who] ? [who] : []);
+      people.forEach(p => {
+        const v = R[p]; if (!v || (!v.e && !v.c)) return;
+        if (it.di !== lastDay) {
+          if (lastDay !== -1) lines.push('');
+          lines.push('📅 ' + it.dayLabel + ': ' + plain(L(data.days[it.di].title))); lastDay = it.di;
+        }
+        const r = rxById(v.e);
+        lines.push('  • ' + it.short + (all ? ' (' + p + ')' : '') + ': ' + (r ? r.e + ' ' + L(r.label) : '') + (v.c ? (r ? ' · ' : '') + '"' + v.c + '"' : ''));
+        any = true;
+      });
+    });
+    if (!any) lines.push(t('noFeedback'));
+    return lines.join('\n');
+  }
+  function peopleWithFeedback() {
+    const s = new Set(data.meta.travelers || []);
+    Object.values(fb).forEach(R => Object.keys(R).forEach(n => s.add(n)));
+    if (prefs.who) s.add(prefs.who);
+    return Array.from(s);
+  }
+
+  function feedbackModal() {
+    const people = peopleWithFeedback();
+    const sel = prefs.who || '__all';
+    const overview = itemIndex().map(it => {
+      const R = fb[it.id] || {}; const ks = Object.keys(R); if (!ks.length) return '';
+      const c = {}; ks.forEach(n => { if (R[n].e) c[R[n].e] = (c[R[n].e] || 0) + 1; });
+      const nc = ks.filter(n => R[n].c).length;
+      return `<li><b>${esc(it.kind === 'day' ? it.label : it.dayLabel + ' · ' + it.label)}</b><br>` +
+        REACTIONS.filter(r => c[r.k]).map(r => r.e + ' ' + c[r.k]).join('  ') + (nc ? '  💬 ' + nc : '') + '</li>';
+    }).join('');
+    const root = openModal(t('fbTitle'), `
+      <label class="sub">${t('fbWho')}<select id="fb-who">
+        ${people.map(n => `<option value="${esc(n)}" ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+        <option value="__all" ${sel === '__all' ? 'selected' : ''}>${esc(t('everyone'))}</option></select></label>
+      ${isLive() ? `<p class="note flex" style="margin-top:12px">${esc(t('liveFb'))}</p>` : ''}
+      <p class="hint" style="margin-top:12px">${esc(t('fbHelp'))}</p>
+      <textarea id="fb-text" rows="11"></textarea>
+      <div class="btn-grid">
+        <button class="btn coral" id="fb-copy">📋 ${t('copy')}</button>
+        <button class="btn primary" id="fb-mail">✉️ ${t('email')}</button>
+      </div>
+      <details style="margin-top:14px"><summary><b>${t('fbOverview')}</b></summary>
+        ${overview ? `<ul class="sum-list">${overview}</ul>` : `<p>${esc(t('noFeedback'))}</p>`}
+        <div class="btn-grid"><button class="btn" id="fb-dl">⬇️ ${t('dlFb')}</button>${isLive() ? '' : `<button class="btn" id="fb-imp">⬆️ ${t('importFb')}</button>`}</div>
+      </details>`, [{ label: t('close'), fn: closeModal }], true);
+
+    const whoSel = root.querySelector('#fb-who'), ta = root.querySelector('#fb-text');
+    const refresh = () => { ta.value = buildMessage(whoSel.value); };
+    whoSel.onchange = refresh; refresh();
+    root.querySelector('#fb-copy').onclick = () => copyText(ta.value);
+    root.querySelector('#fb-mail').onclick = () => {
+      if (ta.value.length > 1800) toast(t('emailLong'));
+      const to = (data.meta.organizerEmail || '').trim();
+      const subj = t('msgTitle') + (whoSel.value !== '__all' ? ' · ' + whoSel.value : '');
+      window.location.href = 'mailto:' + encodeURI(to) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(ta.value);
+    };
+    root.querySelector('#fb-dl').onclick = () => download('taiwan-feedback-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(fb, null, 2));
+    if (root.querySelector('#fb-imp')) root.querySelector('#fb-imp').onclick = () => pickFile(txt => {
+      try {
+        const inc = JSON.parse(txt); if (typeof inc !== 'object' || Array.isArray(inc)) throw 0;
+        Object.keys(inc).forEach(id => Object.keys(inc[id] || {}).forEach(n => {
+          const v = inc[id][n]; if (!v || typeof v !== 'object') return;
+          fb[id] = fb[id] || {};
+          if (!fb[id][n] || (v.t || 0) > (fb[id][n].t || 0)) fb[id][n] = { e: v.e || null, c: String(v.c || '').slice(0, 600), t: v.t || Date.now() };
+        }));
+        saveFb(); closeModal(); render(); toast(t('importOk'));
+      } catch (e) { toast(t('importBad')); }
+    });
+  }
+
+  /* ======================= LIVE FEEDBACK (Google Sheet via Apps Script) =======================
+     Each reaction/comment is POSTed to the Apps Script web app (one row per item + person).
+     Every 30 s the page GETs all rows, so everyone sees everyone's feedback.
+     Content-Type text/plain avoids a CORS preflight, which Apps Script cannot answer. */
+  const endpoint = () => (data.meta.feedbackEndpoint || '').trim();
+  const isLive = () => /^https:\/\/script\.google(usercontent)?\.com\//i.test(endpoint());
+  const pending = {};          // "itemId|who" -> entry (or null = deleted) not yet confirmed by the Sheet
+  let syncFailed = false;
+
+  function pushEntry(id, who, val) {
+    if (!isLive()) return;
+    const key = id + '|' + who;
+    pending[key] = val;
+    const it = itemIndex().find(x => x.id === id);
+    const label = it ? (it.kind === 'day' ? it.label : it.dayLabel + ' · ' + it.label) : '';
+    fetch(endpoint(), {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ itemId: id, who: who, e: (val && val.e) || '', c: (val && val.c) || '', t: (val && val.t) || Date.now(), label: label })
+    }).then(r => r.json()).then(res => {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'failed');
+      if (pending[key] === val) delete pending[key];
+      syncFailed = false;
+    }).catch(() => { if (!syncFailed) toast(t('syncFail')); syncFailed = true; });
+  }
+  function retryPending() {
+    Object.keys(pending).forEach(k => { const i = k.indexOf('|'); pushEntry(k.slice(0, i), k.slice(i + 1), pending[k]); });
+  }
+  function pullFeedback() {
+    if (!isLive() || document.hidden) return;
+    fetch(endpoint() + (endpoint().indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.json()).then(res => {
+        if (!res || !res.ok || !res.feedback || typeof res.feedback !== 'object') return;
+        const merged = res.feedback;
+        // Keep my own not-yet-confirmed changes on top of what the Sheet says.
+        Object.keys(pending).forEach(k => {
+          const i = k.indexOf('|'), id = k.slice(0, i), who = k.slice(i + 1);
+          merged[id] = merged[id] || {};
+          if (pending[k]) merged[id][who] = pending[k]; else delete merged[id][who];
+        });
+        const before = JSON.stringify(fb);
+        fb = merged; saveFb();
+        if (syncFailed) { syncFailed = false; retryPending(); }
+        if (JSON.stringify(fb) !== before) render();
+      }).catch(() => { /* offline: keep showing the last known feedback */ });
+  }
+
+  /* ---------- Export for GitHub ---------- */
+  function buildHtml() {
+    const open = '<script id="trip-data" type="application/json">';
+    const start = PAGE_SOURCE.indexOf(open);
+    const end = PAGE_SOURCE.indexOf('<\/script>', start);
+    if (start < 0 || end < 0) throw new Error('data block not found');
+    const json = JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
+    return PAGE_SOURCE.slice(0, start + open.length) + '\n' + json + '\n' + PAGE_SOURCE.slice(end);
+  }
+
+  function exportModal() {
+    const m = data.meta;
+    const root = openModal(t('exportTitle'), `
+      <p class="hint">${t('exportSteps')}</p>
+      <div class="btn-grid">
+        <button class="btn coral" id="ex-dlhtml">⬇️ ${t('dlHtml')}</button>
+        <button class="btn" id="ex-cphtml">📋 ${t('copyHtml')}</button>
+      </div>
+      <h3 style="margin-top:18px">${t('settings')}</h3>
+      <div class="frow"><label class="sub">${t('orgEmail')}<input id="ex-email" type="email" value="${esc(m.organizerEmail || '')}"></label></div>
+      <div class="frow"><label class="sub">${t('travelersL')}<input id="ex-trav" value="${esc((m.travelers || []).join(', '))}"></label></div>
+      <div class="frow"><label class="sub">${t('dataUrlL')}<input id="ex-dataurl" value="${esc(m.dataUrl || '')}"></label></div>
+      <div class="frow"><label class="sub">${t('endpointL')}<input id="ex-endpoint" value="${esc(m.feedbackEndpoint || '')}"></label></div>
+      <button class="btn primary" id="ex-save">${t('applySettings')}</button>
+      <h3 style="margin-top:18px">${t('dataJson')}</h3>
+      <textarea id="ex-json" rows="8" readonly style="font-family:ui-monospace,monospace;font-size:.8rem"></textarea>
+      <div class="btn-grid">
+        <button class="btn" id="ex-cpjson">📋 ${t('copyJson')}</button>
+        <button class="btn" id="ex-dljson">⬇️ ${t('dlJson')}</button>
+        <button class="btn" id="ex-imp">⬆️ ${t('importJson')}</button>
+        <button class="btn danger" id="ex-reset">↺ ${t('reset')}</button>
+      </div>`, [{ label: t('close'), fn: closeModal }], true);
+    const $ = s => root.querySelector(s);
+    const fill = () => { $('#ex-json').value = JSON.stringify(data, null, 2); };
+    fill();
+    $('#ex-dlhtml').onclick = () => { try { download('index.html', buildHtml(), 'text/html'); } catch (e) { toast(e.message); } };
+    $('#ex-cphtml').onclick = () => { try { copyText(buildHtml()); } catch (e) { toast(e.message); } };
+    $('#ex-save').onclick = () => {
+      m.organizerEmail = $('#ex-email').value.trim();
+      m.travelers = $('#ex-trav').value.split(',').map(s => s.trim()).filter(Boolean);
+      m.dataUrl = $('#ex-dataurl').value.trim();
+      m.feedbackEndpoint = $('#ex-endpoint').value.trim();
+      saveData(); fill(); toast(t('saved')); pullFeedback();
+    };
+    $('#ex-cpjson').onclick = () => copyText(JSON.stringify(data, null, 2));
+    $('#ex-dljson').onclick = () => download('taiwan-trip-data.json', JSON.stringify(data, null, 2));
+    $('#ex-imp').onclick = () => pickFile(txt => {
+      try {
+        const inc = JSON.parse(txt);
+        if (!inc || !Array.isArray(inc.days) || !inc.meta) throw 0;
+        data = inc; saveData(); fill(); toast(t('importOk'));
+      } catch (e) { toast(t('importBad')); }
+    });
+    $('#ex-reset').onclick = () => {
+      if (!confirm(t('resetConfirm'))) return;
+      localStorage.removeItem(LS.data); data = clone(EMBEDDED); closeModal(); render();
+    };
+  }
+
+  /* ---------- Optional: pull a newer itinerary from meta.dataUrl (for a future backend / agent) ---------- */
+  function pullRemote() {
+    const url = (data.meta.dataUrl || '').trim();
+    if (!url || hasLocalEdits() || document.hidden) return;
+    fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(inc => {
+      if (inc && Array.isArray(inc.days) && inc.meta && String(inc.updated) > String(data.updated)) {
+        data = inc; render(); toast(t('planUpdated'));
+      }
+    }).catch(() => { /* offline or not configured: keep current plan */ });
+  }
+
+  /* ======================= EVENTS ======================= */
+  function move(arr, i, dir) { const j = i + dir; if (j < 0 || j >= arr.length) return; const x = arr[i]; arr[i] = arr[j]; arr[j] = x; saveData(); }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#app [data-act]'); if (!b) return;
+    const a = b.dataset.act, di = +b.dataset.di, ai = +b.dataset.ai, pi = +b.dataset.pi;
+    const day = data.days[di], area = day && day.areas ? day.areas[ai] : null;
+    switch (a) {
+      case 'lang': prefs.lang = b.dataset.v; savePrefs(); render(); break;
+      case 'zh': prefs.zh = !prefs.zh; savePrefs(); render(); break;
+      case 'edit': prefs.edit = !prefs.edit; savePrefs(); render(); break;
+      case 'who': whoModal(); break;
+      case 'feedback': feedbackModal(); break;
+      case 'export': exportModal(); break;
+      case 'react': react(b.dataset.id, b.dataset.e); break;
+      case 'comment': commentModal(b.dataset.id); break;
+      case 'meta-edit': formModal(t('editHeader'), META_FIELDS(), data.meta); break;
+      case 'day-edit': formModal(t('editDay'), DAY_FIELDS(), day, sortDays); break;
+      case 'day-del': if (confirm(t('delDay'))) { data.days.splice(di, 1); saveData(); } break;
+      case 'day-add': {
+        const last = data.days[data.days.length - 1];
+        const nd = { id: uid('d'), date: last ? addDays(last.date, 1) : '2027-04-07', title: { en: t('newDay'), fr: T.fr.newDay },
+          stay: emptyBi(), transport: emptyBi(), slots: {}, notes: emptyBi(), alert: emptyBi(), areas: [] };
+        SLOTS.forEach(k => { nd.slots[k] = emptyBi(); });
+        formModal(t('addDay'), DAY_FIELDS(), nd, o => { data.days.push(o); sortDays(); });
+        break;
+      }
+      case 'area-add': {
+        const na = { id: uid('a'), slot: '', name: { en: T.en.newArea, fr: T.fr.newArea }, places: [] };
+        formModal(t('addArea'), AREA_FIELDS(), na, o => { (day.areas = day.areas || []).push(o); });
+        break;
+      }
+      case 'area-edit': formModal(t('editArea'), AREA_FIELDS(), area); break;
+      case 'area-del': if (confirm(t('delArea'))) { day.areas.splice(ai, 1); saveData(); } break;
+      case 'area-up': move(day.areas, ai, -1); break;
+      case 'area-down': move(day.areas, ai, 1); break;
+      case 'place-add': {
+        const np = { id: uid('p'), name: { en: T.en.newPlace, fr: '' }, zh: '', desc: emptyBi(), tag: emptyBi(), tagType: 'easy', maps: '' };
+        formModal(t('addPlace'), PLACE_FIELDS(), np, o => { (area.places = area.places || []).push(o); });
+        break;
+      }
+      case 'place-edit': formModal(t('editPlace'), PLACE_FIELDS(), area.places[pi]); break;
+      case 'place-del': if (confirm(t('delPlace'))) { area.places.splice(pi, 1); saveData(); } break;
+      case 'place-up': move(area.places, pi, -1); break;
+      case 'place-down': move(area.places, pi, 1); break;
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modal-root').innerHTML) closeModal(); });
+  document.addEventListener('visibilitychange', () => { pullRemote(); pullFeedback(); });
+
+  render();
+  pullRemote();
+  pullFeedback();
+  setInterval(pullRemote, 60000);
+  setInterval(pullFeedback, 30000);
+})();
+</script>
+</body>
+</html>
