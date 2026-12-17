@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="build" content="20261217T213918Z">
+<meta name="build" content="20261217T215903Z">
 <title>Taiwan Trip · April 7-15, 2027</title>
 <!--
   Taiwan Trip planner (single self-contained file).
@@ -166,6 +166,41 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
   .day{break-inside:avoid;box-shadow:none}
   body{background:#fff}
 }
+
+/* ---------- Warm-up cards, locks & Little Book ---------- */
+.warm{margin:30px 0 6px}
+.warm-head h2{font-size:1.5rem}
+.lead-s{color:var(--muted);margin:6px 0 12px}
+.warm-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.warm-tools label{flex:1 1 220px}
+.wcard{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin:14px 0}
+.wcard.done{border-top-color:#16a34a}
+.wcard-top{display:flex;gap:10px;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.wnum{background:var(--teal-soft);color:var(--teal);font-weight:700;border-radius:999px;padding:2px 10px}
+.wcard h3{font-size:1.25rem;margin-bottom:8px}
+.wq{font-size:1.05rem;margin:0 0 12px}
+.choices{display:grid;gap:8px}
+.choice{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;min-height:52px;font-size:1rem;display:flex;gap:10px;align-items:flex-start}
+.choice:hover:not([disabled]){border-color:var(--teal)}
+.choice .ck{flex:none;width:28px;height:28px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.choice.right{border-color:#16a34a;background:#ecfdf3}
+.choice.wrong{border-color:#fca5a5;background:#fef2f2;color:#7f1d1d}
+.choice[disabled]{cursor:default;opacity:1}
+.takeaway{margin-top:14px;background:var(--amber-soft);border-radius:12px;padding:14px 16px}
+.takeaway p,.know-body p{margin:.45em 0}
+.lock{margin-top:12px}
+.lock-row{display:flex;gap:8px;margin-top:4px}
+.lock-row input{flex:1;min-width:0}
+.lock-msg{min-height:1.2em;margin:6px 0 0;color:#b91c1c;font-weight:700}
+.lock-msg.ok{color:#15803d}
+.hint-box{margin-top:8px}
+.hint-box summary{cursor:pointer;color:var(--teal);font-weight:700;min-height:32px}
+.card-next,.card-future{border:2px dashed var(--line);border-radius:var(--radius);padding:14px 18px;color:var(--muted);margin:14px 0}
+.wfb{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.book-btn{border:1.5px solid #f3d7a6;background:var(--amber-soft);color:var(--amber);border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700;margin-left:6px;vertical-align:middle;min-height:34px}
+.book-sec{margin:10px 0 14px}
+.book-q{font-size:1.1rem;font-weight:700;margin:4px 0}
+.know-body{background:var(--amber-soft);border-radius:12px;padding:10px 16px}
 </style>
 </head>
 <body>
@@ -186,9 +221,11 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
     "flexible": {"en": "This plan is flexible and still evolving. Tell us what you love, what looks too tiring and what you would swap!", "fr": "Ce programme est flexible et évolue encore. Dites-nous ce qui vous plaît, ce qui semble trop fatigant et ce que vous changeriez !"},
     "travelers": ["Corinne", "Pym", "Simon", "Joshua", "Parents"],
     "organizerEmail": "",
+    "masterKey": "TAIWAN2027",
     "dataUrl": "",
     "feedbackEndpoint": "https://script.google.com/macros/s/AKfycbw6EVQSy2O4wgJWxTOJbXCarZ6UhCajZw-slJlc37h0SU2TiAJldmaglEgyjxntDH_BxA/exec"
   },
+  "warmups": [{"id": "w1", "release": "2026-12-21", "title": {"en": "Maokong & Taiwanese tea {{貓空與台灣茶}}", "fr": "Maokong et le thé taïwanais {{貓空與台灣茶}}"}, "question": {"en": "At a Maokong tea house you will probably be served Tieguanyin {{鐵觀音}}, poured again and again into tiny cups from one small teapot. What kind of tea is it?", "fr": "Dans une maison de thé de Maokong, on vous servira sans doute du Tieguanyin {{鐵觀音}}, versé encore et encore dans de toutes petites tasses depuis une petite théière. De quel type de thé s’agit-il ?"}, "choices": {"en": "A green tea, heated right after picking\nA roasted oolong, partly oxidised\nA black tea, fully oxidised\nA herbal tea, with no tea leaves at all", "fr": "Un thé vert, chauffé juste après la cueillette\nUn oolong torréfié, partiellement oxydé\nUn thé noir, entièrement oxydé\nUne tisane, sans feuilles de thé"}, "correct": "2", "answers": "b, 2, oolong, roasted oolong, an oolong, a roasted oolong, un oolong, oolong torréfié, 烏龍, 烏龍茶", "hint": {"en": "It sits halfway between green and black tea.", "fr": "Il est à mi-chemin entre le thé vert et le thé noir."}, "takeaway": {"en": "Oolong {{烏龍}} sits between green and black tea: the leaves are bruised, left to oxidise part of the way, then stopped with heat. Maokong's Tieguanyin is also slowly roasted, which gives its toasty, nutty taste.\nThe tiny pot and many short pours are gongfu tea {{功夫茶}}. Each infusion tastes a little different, so drinking it is slow and social, a bit like lingering over a good bottle at a French table.\nMountain tea houses matter because tea in Taiwan is about place: cool, misty hills give slower-growing, more fragrant leaves, and an afternoon of tea with a view is a classic family outing.\nWorth tasting: Tieguanyin {{鐵觀音}} (toasty), Baozhong {{包種茶}} (light and floral), high-mountain oolong {{高山茶}} (creamy) and Oriental Beauty {{東方美人}} (honey notes).", "fr": "L’oolong {{烏龍}} est entre le thé vert et le thé noir : les feuilles sont froissées, on les laisse s’oxyder en partie, puis on arrête l’oxydation par la chaleur. Le Tieguanyin de Maokong est en plus torréfié lentement, d’où ses notes grillées et de noisette.\nLa petite théière et les nombreuses infusions courtes, c’est le thé gongfu {{功夫茶}}. Chaque infusion a un goût un peu différent : on le boit lentement, ensemble, un peu comme on s’attarde autour d’une bonne bouteille à une table française.\nLes maisons de thé de montagne comptent parce qu’à Taïwan le thé est une affaire de terroir : les collines fraîches et brumeuses donnent des feuilles qui poussent lentement, plus parfumées, et un après-midi de thé avec vue est une sortie familiale classique.\nÀ goûter : Tieguanyin {{鐵觀音}} (grillé), Baozhong {{包種茶}} (léger et floral), oolong de haute montagne {{高山茶}} (crémeux) et Beauté orientale {{東方美人}} (notes de miel)."}}, {"id": "w2", "release": "2027-01-04", "title": {"en": "Tainan's layered history & old buildings {{台南歷史與老建築}}", "fr": "Tainan : histoire en couches et vieux bâtiments {{台南歷史與老建築}}"}, "question": {"en": "In one afternoon in Tainan you can walk past Anping Old Fort {{安平古堡}}, the Confucius Temple {{孔廟}} and Hayashi Department Store {{林百貨}}. In which order did their builders' eras come?", "fr": "En un après-midi à Tainan, on passe devant le fort d’Anping {{安平古堡}}, le temple de Confucius {{孔廟}} et le grand magasin Hayashi {{林百貨}}. Dans quel ordre se sont succédé les époques de leurs bâtisseurs ?"}, "choices": {"en": "Dutch → Koxinga & Qing → Japanese\nJapanese → Dutch → Qing\nQing → Japanese → Dutch", "fr": "Néerlandais → Koxinga et Qing → Japonais\nJaponais → Néerlandais → Qing\nQing → Japonais → Néerlandais"}, "correct": "1", "answers": "a, 1", "hint": {"en": "The fort is the oldest: 1624.", "fr": "Le fort est le plus ancien : 1624."}, "takeaway": {"en": "Dutch first: the Dutch East India Company built Fort Zeelandia in 1624, now Anping Old Fort.\nKoxinga {{鄭成功}} drove them out in 1662, the Confucius Temple followed in 1665, and under the Qing {{清朝}} Tainan stayed Taiwan's capital for about two centuries.\nThe Japanese era (1895-1945) brought red brick, Western-style facades and, at Hayashi Department Store (1932), the first lift in southern Taiwan. The store is still open today.\nThat's why a few minutes' walk in Tainan can feel Dutch, Chinese and Japanese in turn, like strolling from Roman Arles onto a 19th-century boulevard.", "fr": "Les Néerlandais d’abord : la Compagnie néerlandaise des Indes orientales construit le fort Zeelandia en 1624, l’actuel fort d’Anping.\nKoxinga {{鄭成功}} les chasse en 1662, le temple de Confucius suit en 1665, et sous les Qing {{清朝}} Tainan reste la capitale de Taïwan pendant environ deux siècles.\nL’époque japonaise (1895-1945) apporte briques rouges, façades occidentales et, au grand magasin Hayashi (1932), le premier ascenseur du sud de Taïwan. Le magasin est toujours ouvert.\nVoilà pourquoi quelques minutes de marche à Tainan passent du néerlandais au chinois puis au japonais, comme on passerait de l’Arles romaine à un boulevard du XIXe siècle."}}],
   "days": [
     {
       "id": "d1", "date": "2027-04-07",
@@ -229,7 +266,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
       "areas": [
         {"id": "a2d", "slot": "morning", "name": {"en": "Maokong tea hills {{貓空}}", "fr": "Collines de thé de Maokong {{貓空}}"}, "places": [
           {"id": "p2a1", "name": {"en": "Maokong Gondola", "fr": "Télécabine de Maokong"}, "zh": "貓空纜車", "desc": {"en": "Cable car over the hills to the tea houses; glass-floor cabins are optional.", "fr": "Télécabine au-dessus des collines jusqu'aux maisons de thé ; cabines à fond vitré en option."}, "tag": {"en": "Easy", "fr": "Facile"}, "tagType": "easy", "maps": "Maokong Gondola Taipei Zoo Station"},
-          {"id": "p2d2", "name": {"en": "Yaoyue Teahouse", "fr": "Maison de thé Yaoyue"}, "zh": "邀月茶坊", "desc": {"en": "Big open-air tea house in the hills, a short walk from Maokong station; also serves meals.", "fr": "Grande maison de thé en plein air dans les collines, à quelques minutes de la station Maokong ; on peut aussi y manger."}, "tag": {"en": "Relaxing", "fr": "Reposant"}, "tagType": "easy", "maps": "邀月茶坊 貓空"}
+          {"id": "p2d2", "name": {"en": "Yaoyue Teahouse", "fr": "Maison de thé Yaoyue"}, "zh": "邀月茶坊", "desc": {"en": "Big open-air tea house in the hills, a short walk from Maokong station; also serves meals.", "fr": "Grande maison de thé en plein air dans les collines, à quelques minutes de la station Maokong ; on peut aussi y manger."}, "tag": {"en": "Relaxing", "fr": "Reposant"}, "tagType": "easy", "maps": "邀月茶坊 貓空", "book": {"q": {"en": "Black, green and oolong tea: how many different plants do they come from?", "fr": "Thé noir, thé vert, oolong : combien de plantes différentes ?"}, "answers": "1, one, just one, one plant, the same plant, same plant, un, une, une seule, une plante, la même, la même plante, 一, 一種", "hint": {"en": "Think of wine: one grape can make very different wines. 🍷", "fr": "Pensez au vin : un même cépage peut donner des vins très différents. 🍷"}, "know": {"en": "Just one: the tea plant, Camellia sinensis {{茶樹}}. What changes is how far the leaves oxidise {{發酵}} after picking, a bit like a cut apple turning brown.\nGreen tea is heated straight away, so it barely oxidises. Black tea is fully oxidised; in Chinese it is called \"red tea\" {{紅茶}}, after the colour in the cup. Oolong {{烏龍}} sits in between.\nMaokong's speciality is Muzha Tieguanyin {{木柵鐵觀音}}: a well-oxidised oolong, slowly roasted, toasty and nutty. Tea growers from Anxi in Fujian brought the plants to these hills in the late 1800s.\nFrench comparison: one grape, Chardonnay, gives both a crisp Chablis and a rich, buttery Meursault. Same plant, different craft.\nFun fact: Maokong {{貓空}} has nothing to do with cats. The name comes from the Taiwanese word for the potholed, eroded rocks in the stream below.", "fr": "Une seule : le théier, Camellia sinensis {{茶樹}}. Ce qui change, c’est le degré d’oxydation {{發酵}} des feuilles après la cueillette, un peu comme une pomme coupée qui brunit.\nLe thé vert est chauffé tout de suite, il s’oxyde à peine. Le thé noir est entièrement oxydé ; en chinois on l’appelle « thé rouge » {{紅茶}}, d’après la couleur dans la tasse. L’oolong {{烏龍}} est entre les deux.\nLa spécialité de Maokong est le Tieguanyin de Muzha {{木柵鐵觀音}} : un oolong assez oxydé, torréfié lentement, aux notes grillées et de noisette. Des planteurs venus d’Anxi, dans le Fujian, l’ont apporté sur ces collines à la fin du XIXe siècle.\nComparaison française : un même cépage, le chardonnay, donne un Chablis vif comme un Meursault riche et beurré. Même plante, savoir-faire différent.\nLe saviez-vous ? Maokong {{貓空}} n’a rien à voir avec les chats : le nom vient d’un mot taïwanais désignant les roches creusées de cuvettes dans le ruisseau en contrebas."}}}
         ]},
         {"id": "a2e", "slot": "afternoon", "name": {"en": "Elephant Mountain {{象山}}", "fr": "Mont de l'Éléphant {{象山}}"}, "places": [
           {"id": "p2e1", "name": {"en": "Elephant Mountain Trail", "fr": "Sentier du mont de l'Éléphant"}, "zh": "象山步道", "desc": {"en": "Steep stone steps (about 20-30 min) to the classic view of Taipei 101; stop at any lower viewpoint.", "fr": "Marches en pierre raides (environ 20-30 min) jusqu'à la vue classique sur Taipei 101 ; on peut s'arrêter plus bas."}, "tag": {"en": "Viewpoint", "fr": "Point de vue"}, "tagType": "view", "maps": "象山步道 Taipei"}
@@ -315,7 +352,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
         {"id": "a5c", "slot": "afternoon", "name": {"en": "Tainan: Anping {{安平}}", "fr": "Tainan : Anping {{安平}}"}, "places": [
           {"id": "p5c1", "name": {"en": "Anping Old Street", "fr": "Vieille rue d'Anping"}, "zh": "安平老街", "desc": {"en": "Snacks, shrimp crackers and old shops.", "fr": "Snacks, chips de crevettes et vieilles boutiques."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "安平老街"},
           {"id": "p5c2", "name": {"en": "Anping Tree House", "fr": "Maison-arbre d'Anping"}, "zh": "安平樹屋", "desc": {"en": "Old warehouse swallowed by banyan roots.", "fr": "Ancien entrepôt envahi par les racines de banians."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "安平樹屋"},
-          {"id": "p5c3", "name": {"en": "Anping Old Fort", "fr": "Vieux fort d'Anping"}, "zh": "安平古堡", "desc": {"en": "17th-century Dutch fort; short climb for the view.", "fr": "Fort hollandais du XVIIe siècle ; courte montée pour la vue."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "安平古堡"}
+          {"id": "p5c3", "name": {"en": "Anping Old Fort", "fr": "Vieux fort d'Anping"}, "zh": "安平古堡", "desc": {"en": "17th-century Dutch fort; short climb for the view.", "fr": "Fort hollandais du XVIIe siècle ; courte montée pour la vue."}, "tag": {"en": "Culture", "fr": "Culture"}, "tagType": "culture", "maps": "安平古堡", "book": {"q": {"en": "Anping Old Fort was first built in 1624 as Fort Zeelandia. Which European country built it?", "fr": "Le fort d’Anping a été construit en 1624 sous le nom de fort Zeelandia. Par quel pays européen ?"}, "answers": "dutch, the dutch, netherlands, the netherlands, holland, dutch east india company, voc, pays-bas, les pays-bas, hollande, la hollande, hollandais, les hollandais, néerlandais, neerlandais, les néerlandais, 荷蘭, 荷蘭人", "hint": {"en": "Think tulips and windmills. 🌷", "fr": "Pensez tulipes et moulins à vent. 🌷"}, "know": {"en": "The Dutch. The Dutch East India Company (VOC) ran southern Taiwan from 1624 to 1662, from Fort Zeelandia {{熱蘭遮城}}, today's Anping Old Fort {{安平古堡}}, and Fort Provintia {{普羅民遮城}}, now Chihkan Tower {{赤崁樓}}.\nIn 1662 Koxinga {{鄭成功}}, a Ming loyalist, drove them out. His son's government built the Confucius Temple in 1665, still called \"the first school in all Taiwan\" {{全臺首學}}.\nUnder the Qing {{清朝}}, Tainan was the island's capital for about two centuries, which is one reason it has so many temples.\nThe Japanese era (1895-1945) added red brick and Western-style facades, such as Hayashi Department Store {{林百貨}} (1932) and the old prefecture hall that is now the National Museum of Taiwan Literature {{國立臺灣文學館}}.\nFrench comparison: like Arles or Lyon, where Roman, medieval and 19th-century layers sit side by side on one walk.", "fr": "Les Néerlandais. La Compagnie néerlandaise des Indes orientales (VOC) a dirigé le sud de Taïwan de 1624 à 1662, depuis le fort Zeelandia {{熱蘭遮城}}, l’actuel fort d’Anping {{安平古堡}}, et le fort Provintia {{普羅民遮城}}, aujourd’hui la tour Chihkan {{赤崁樓}}.\nEn 1662, Koxinga {{鄭成功}}, fidèle à la dynastie Ming, les a chassés. Le gouvernement de son fils a construit le temple de Confucius en 1665, toujours surnommé « la première école de tout Taïwan » {{全臺首學}}.\nSous les Qing {{清朝}}, Tainan a été la capitale de l’île pendant environ deux siècles, l’une des raisons de ses innombrables temples.\nL’époque japonaise (1895-1945) a ajouté briques rouges et façades occidentales, comme le grand magasin Hayashi {{林百貨}} (1932) et l’ancienne préfecture devenue le Musée national de littérature de Taïwan {{國立臺灣文學館}}.\nComparaison française : comme à Arles ou à Lyon, où couches romaines, médiévales et XIXe siècle se côtoient le temps d’une balade."}}}
         ]},
         {"id": "a5d", "slot": "evening", "name": {"en": "Tainan evening {{台南夜晚}}", "fr": "Soirée à Tainan {{台南夜晚}}"}, "places": [
           {"id": "p5d1", "name": {"en": "Shennong Street", "fr": "Rue Shennong"}, "zh": "神農街", "desc": {"en": "Lantern-lit lane with small bars and cafes.", "fr": "Ruelle éclairée de lanternes, petits bars et cafés."}, "tag": {"en": "Easy walk", "fr": "Balade facile"}, "tagType": "easy", "maps": "神農街 台南"}
@@ -478,7 +515,46 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
       f_hTitle: 'Trip title', f_hTitleZh: 'Chinese title', f_hDates: 'Dates', f_hLength: 'Length', f_pacing: 'Pacing summary', f_flexible: 'Flexible note',
       tt_easy: 'Green · easy', tt_view: 'Blue · view', tt_food: 'Orange · food', tt_culture: 'Purple · culture', tt_optional: 'Grey · optional', tt_confirm: 'Amber · to confirm',
       sendMine: '📨 Send my feedback', footer: 'Plan last updated', deviceNote: 'Your reactions stay on this device until you send them.',
-      planUpdated: 'The plan was just updated.'
+      planUpdated: 'The plan was just updated.',
+      warmNav: "Warm-up",
+      warmTitle: "Warm-up questions",
+      warmIntro: "A new question every two weeks before the trip. Tap an answer (or type it) to unlock the \"Oh, that's why!\" story.",
+      firstOpens: "The first question opens on",
+      nextCard: "Next question opens on",
+      ohWhy: "Oh, that's why!",
+      cardQ: "Did you enjoy this one?",
+      tryAgain: "Not quite. Have another go, or open the hint.",
+      correct: "🎉 Correct!",
+      typeAnswer: "Type your answer",
+      orType: "Or type the answer (or a code)",
+      unlock: "Unlock",
+      hint: "Hint",
+      unlockOk: "🔓 Unlocked!",
+      masterOk: "🗝️ Master Key: everything is unlocked.",
+      previewDate: "Preview the page as if today were",
+      today: "Back to today",
+      addCard: "+ Add question card",
+      editCard: "Edit question card",
+      delCard: "Delete this question card?",
+      resetLocks: "Reset locks (this device)",
+      locksReset: "Locks reset on this device.",
+      quickQ: "Quick question",
+      goodToKnow: "Good to know",
+      bookBtn: "Little book",
+      bookAria: "Open the little book",
+      f_masterKey: "Master Key (unlocks every answer at once)",
+      f_release: "Release date",
+      f_question: "Question",
+      f_cardTitle: "Card title",
+      f_choices: "Answer choices (one per line)",
+      f_correct: "Correct choice number (1 = first line)",
+      f_answers: "Accepted typed answers (comma separated, not case sensitive)",
+      f_hint: "Hint",
+      f_takeaway: "\"Oh, that's why!\" takeaway (one paragraph per line)",
+      f_bookQ: "📖 Little book: quick question",
+      f_bookAnswers: "📖 Accepted answers (comma separated; leave empty for no lock)",
+      f_bookHint: "📖 Hint",
+      f_bookKnow: "📖 Good to know (one paragraph per line)"
     },
     fr: {
       whoAsk: 'Qui êtes-vous ?', feedbackBtn: 'Avis', editBtn: 'Organisation', exportBtn: 'Exporter',
@@ -519,7 +595,46 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
       f_hTitle: 'Titre du voyage', f_hTitleZh: 'Titre chinois', f_hDates: 'Dates', f_hLength: 'Durée', f_pacing: 'Rythme', f_flexible: 'Note de flexibilité',
       tt_easy: 'Vert · facile', tt_view: 'Bleu · vue', tt_food: 'Orange · cuisine', tt_culture: 'Violet · culture', tt_optional: 'Gris · optionnel', tt_confirm: 'Ambre · à confirmer',
       sendMine: '📨 Envoyer mon avis', footer: 'Programme mis à jour le', deviceNote: "Vos réactions restent sur cet appareil jusqu'à leur envoi.",
-      planUpdated: 'Le programme vient d’être mis à jour.'
+      planUpdated: 'Le programme vient d’être mis à jour.',
+      warmNav: "Échauffement",
+      warmTitle: "Questions d’échauffement",
+      warmIntro: "Une nouvelle question toutes les deux semaines avant le voyage. Touchez une réponse (ou tapez-la) pour débloquer l’histoire « Ah, c’est pour ça ! ».",
+      firstOpens: "La première question ouvre le",
+      nextCard: "Prochaine question le",
+      ohWhy: "Ah, c’est pour ça !",
+      cardQ: "Cette question vous a plu ?",
+      tryAgain: "Pas tout à fait. Réessayez, ou ouvrez l’indice.",
+      correct: "🎉 Bonne réponse !",
+      typeAnswer: "Tapez votre réponse",
+      orType: "Ou tapez la réponse (ou un code)",
+      unlock: "Débloquer",
+      hint: "Indice",
+      unlockOk: "🔓 Débloqué !",
+      masterOk: "🗝️ Clé maîtresse : tout est débloqué.",
+      previewDate: "Voir la page comme si nous étions le",
+      today: "Revenir à aujourd’hui",
+      addCard: "+ Ajouter une question",
+      editCard: "Modifier la question",
+      delCard: "Supprimer cette question ?",
+      resetLocks: "Réinitialiser les verrous (cet appareil)",
+      locksReset: "Verrous réinitialisés sur cet appareil.",
+      quickQ: "Petite question",
+      goodToKnow: "Bon à savoir",
+      bookBtn: "Petit livre",
+      bookAria: "Ouvrir le petit livre",
+      f_masterKey: "Clé maîtresse (débloque toutes les réponses)",
+      f_release: "Date de publication",
+      f_question: "Question",
+      f_cardTitle: "Titre de la carte",
+      f_choices: "Choix de réponses (un par ligne)",
+      f_correct: "Numéro de la bonne réponse (1 = première ligne)",
+      f_answers: "Réponses tapées acceptées (séparées par des virgules, sans tenir compte des majuscules)",
+      f_hint: "Indice",
+      f_takeaway: "Explication « Ah, c’est pour ça ! » (un paragraphe par ligne)",
+      f_bookQ: "📖 Petit livre : petite question",
+      f_bookAnswers: "📖 Réponses acceptées (séparées par des virgules ; vide = pas de verrou)",
+      f_bookHint: "📖 Indice",
+      f_bookKnow: "📖 Bon à savoir (un paragraphe par ligne)"
     }
   };
 
@@ -588,7 +703,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
     const y = window.scrollY;
     document.getElementById('app').innerHTML =
       renderTop() +
-      '<div class="wrap">' + renderHero() + '</div>' +
+      '<div class="wrap">' + renderHero() + renderWarmups() + '</div>' +
       '<main class="wrap days">' + data.days.map(renderDay).join('') +
       (prefs.edit ? `<div><button class="eb big" data-act="day-add">${t('addDay')}</button></div>` : '') +
       '</main>' + renderFooter();
@@ -598,6 +713,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
   function renderTop() {
     const nav = data.days.map((d, i) =>
       `<a href="#day-${esc(d.id)}"><b>${i + 1}</b>${esc(fmtDate(d.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</a>`).join('');
+    const warmNav = (data.warmups || []).length ? `<a href="#warmup"><b>🧠</b>${esc(t('warmNav'))}</a>` : '';
     return `<header class="topbar"><div class="topbar-in">
       <div class="brand">🧭 ${esc(L(data.meta.title))} <span class="zh">${esc(data.meta.titleZh || '')}</span></div>
       <div class="tools">
@@ -610,7 +726,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
         <button data-act="edit" class="tool ${prefs.edit ? 'on' : ''}" aria-pressed="${!!prefs.edit}">✏️ ${t('editBtn')}</button>
         ${prefs.edit ? `<button data-act="export" class="tool">📦 ${t('exportBtn')}</button>` : ''}
       </div></div>
-      <nav class="daynav" aria-label="Days">${nav}</nav></header>`;
+      <nav class="daynav" aria-label="Days">${warmNav}${nav}</nav></header>`;
   }
 
   function renderHero() {
@@ -670,7 +786,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
     const tagType = TAG_TYPES.includes(p.tagType) ? p.tagType : 'optional';
     const q = p.maps || ((p.name && p.name.en) || '') + ' ' + (p.zh || '');
     return `<div class="place">
-      <div class="place-name">${esc(L(p.name))} ${p.zh ? `<span class="zh">${esc(p.zh)}</span>` : ''}</div>
+      <div class="place-name">${esc(L(p.name))} ${p.zh ? `<span class="zh">${esc(p.zh)}</span>` : ''}${hasBook(p) ? `<button class="book-btn" data-act="book" data-id="${esc(p.id)}" aria-label="${esc(t('bookAria'))}">📖 ${esc(t('bookBtn'))}</button>` : ''}</div>
       ${L(p.tag) ? `<span class="tag t-${tagType}">${esc(L(p.tag))}</span>` : ''}
       ${L(p.desc) ? `<p class="place-desc">${rich(L(p.desc))}</p>` : ''}
       <a class="maps" href="${esc(mapsUrl(q))}" target="_blank" rel="noopener noreferrer">🗺️ ${t('openMaps')}</a>
@@ -793,12 +909,21 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
     { k: 'name', label: t('f_pname'), type: 'bi' }, { k: 'zh', label: t('f_pzh'), type: 'text' },
     { k: 'desc', label: t('f_desc'), type: 'bita' }, { k: 'tag', label: t('f_tag'), type: 'bi' },
     { k: 'tagType', label: t('f_tagType'), type: 'select', options: TAG_TYPES.map(x => [x, t('tt_' + x)]) },
-    { k: 'maps', label: t('f_maps'), type: 'text' }
+    { k: 'maps', label: t('f_maps'), type: 'text' },
+    { k: 'book.q', label: t('f_bookQ'), type: 'bita' }, { k: 'book.answers', label: t('f_bookAnswers'), type: 'text' },
+    { k: 'book.hint', label: t('f_bookHint'), type: 'bi' }, { k: 'book.know', label: t('f_bookKnow'), type: 'bita' }
+  ];
+  const WARM_FIELDS = () => [
+    { k: 'release', label: t('f_release'), type: 'date' }, { k: 'title', label: t('f_cardTitle'), type: 'bi' },
+    { k: 'question', label: t('f_question'), type: 'bita' }, { k: 'choices', label: t('f_choices'), type: 'bita' },
+    { k: 'correct', label: t('f_correct'), type: 'text' }, { k: 'answers', label: t('f_answers'), type: 'text' },
+    { k: 'hint', label: t('f_hint'), type: 'bi' }, { k: 'takeaway', label: t('f_takeaway'), type: 'bita' }
   ];
   const META_FIELDS = () => [
     { k: 'title', label: t('f_hTitle'), type: 'bi' }, { k: 'titleZh', label: t('f_hTitleZh'), type: 'text' },
     { k: 'dates', label: t('f_hDates'), type: 'bi' }, { k: 'length', label: t('f_hLength'), type: 'bi' },
-    { k: 'pacing', label: t('f_pacing'), type: 'bita' }, { k: 'flexible', label: t('f_flexible'), type: 'bita' }
+    { k: 'pacing', label: t('f_pacing'), type: 'bita' }, { k: 'flexible', label: t('f_flexible'), type: 'bita' },
+    { k: 'masterKey', label: t('f_masterKey'), type: 'text' }
   ];
   const sortDays = () => data.days.sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const emptyBi = () => ({ en: '', fr: '' });
@@ -849,6 +974,10 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
         const nm = L(p.name) + (p.zh && prefs.zh ? ' ' + p.zh : '');
         out.push({ id: p.id, di, dayLabel, label: nm, short: nm, kind: 'place' });
       }));
+    });
+    (data.warmups || []).forEach(w => {
+      const nm = plain(L(w.title));
+      out.push({ id: w.id, di: -1, dayLabel: t('warmTitle'), label: nm, short: nm, kind: 'warmup' });
     });
     return out;
   }
@@ -972,6 +1101,128 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
   }
 
   /* ======================= EVENTS ======================= */
+
+  /* ======================= LOCKS: answer codes + Master Key =======================
+     A lock opens when someone taps the right choice or types an accepted answer (trimmed, not case
+     sensitive, punctuation ignored, full-width characters folded). The Master Key opens every lock.
+     Unlocks are remembered per device in localStorage. Note: answers live in the page source, so this
+     is a family game, not security. */
+  const LS_UNLOCK = 'twTrip2027.unlocked';
+  let unlocked = loadJSON(LS_UNLOCK, {});
+  const wrongPicks = {};                       // cardId -> [choice indexes tapped wrongly] (this visit only)
+  const norm = v => String(v || '').normalize('NFKC').toLowerCase().replace(/[\s.,!?;:'"’()\[\]\-_/→>]+/g, ' ').trim();
+  const answersOf = v => String(v || '').split(',').map(norm).filter(Boolean);
+  const isUnlocked = id => !!(unlocked.__all || unlocked[id]);
+  const saveUnlocks = () => storeJSON(LS_UNLOCK, unlocked);
+  function lockAnswers(id) {
+    if (id.indexOf('book:') === 0) { const p = findPlace(id.slice(5)); return p && p.book ? p.book.answers : ''; }
+    const w = (data.warmups || []).find(x => x.id === id); return w ? w.answers : '';
+  }
+  function tryUnlock(id, value) {
+    const v = norm(value); if (!v) return 'empty';
+    const mk = norm(data.meta.masterKey || '');
+    if (mk && v === mk) { unlocked.__all = true; saveUnlocks(); return 'master'; }
+    if (answersOf(lockAnswers(id)).includes(v)) { unlocked[id] = true; saveUnlocks(); return 'ok'; }
+    return 'wrong';
+  }
+  /* Answer box + Unlock button + optional hint. bookId = re-open that Little Book after unlocking. */
+  function lockBox(id, hint, opts) {
+    opts = opts || {};
+    return `<form class="lock" data-lock="${esc(id)}" ${opts.bookId ? `data-book="${esc(opts.bookId)}"` : ''}>
+      <label class="sub">${esc(t(opts.alt ? 'orType' : 'typeAnswer'))}<span class="lock-row">
+        <input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <button class="btn primary" type="submit">🔓 ${esc(t('unlock'))}</button></span></label>
+      ${L(hint) ? `<details class="hint-box" ${opts.openHint ? 'open' : ''}><summary>💡 ${esc(t('hint'))}</summary><p>${rich(L(hint))}</p></details>` : ''}
+      <p class="lock-msg" aria-live="polite"></p></form>`;
+  }
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('form.lock'); if (!f) return;
+    e.preventDefault();
+    const res = tryUnlock(f.dataset.lock, f.elements.code.value);
+    if (res === 'empty') return;
+    if (res === 'wrong') {
+      const msg = f.querySelector('.lock-msg'); msg.textContent = t('tryAgain');
+      const h = f.querySelector('details'); if (h) h.open = true;
+      f.elements.code.select(); return;
+    }
+    toast(t(res === 'master' ? 'masterOk' : 'unlockOk'));
+    render();                                   // cards elsewhere may have opened too (Master Key)
+    if (f.dataset.book) bookModal(f.dataset.book);
+  });
+
+  /* ======================= LITTLE BOOK 📖 ======================= */
+  function findPlace(id) {
+    for (const d of data.days) for (const a of d.areas || []) for (const p of a.places || []) if (p.id === id) return p;
+    return null;
+  }
+  const hasBook = p => !!(p && p.book && (L(p.book.q) || L(p.book.know)));
+  const paras = v => String(v || '').split(/\n+/).filter(x => x.trim()).map(x => `<p>${rich(x)}</p>`).join('');
+  function bookModal(pid) {
+    const p = findPlace(pid); if (!hasBook(p)) return;
+    const b = p.book, id = 'book:' + pid;
+    const locked = String(b.answers || '').trim() && !isUnlocked(id);
+    openModal('📖 ' + L(p.name), `${p.zh ? `<p class="zh" style="margin:0 0 6px">${esc(p.zh)}</p>` : ''}
+      ${L(b.q) ? `<section class="book-sec"><div class="label">❓ ${esc(t('quickQ'))}</div><p class="book-q">${rich(L(b.q))}</p></section>` : ''}
+      ${L(b.know) ? `<section class="book-sec"><div class="label">💡 ${esc(t('goodToKnow'))}</div>
+        ${locked ? lockBox(id, b.hint, { bookId: pid }) : `<div class="know-body">${paras(L(b.know))}</div>`}</section>` : ''}`,
+      [{ label: t('close'), fn: closeModal }]);
+  }
+
+  /* ======================= BI-WEEKLY WARM-UP CARDS =======================
+     A card appears on its release date. In Organizer mode a preview date lets you see future cards now
+     (stored on this device only, never exported). */
+  function todayD() {
+    const d = prefs.edit && prefs.previewDate ? parseD(prefs.previewDate) : new Date();
+    d.setHours(0, 0, 0, 0); return d;
+  }
+  function cardTools(w) {
+    return `<span class="etools"><button class="eb" data-act="warm-edit" data-wid="${esc(w.id)}">✎</button>
+      <button class="eb del" data-act="warm-del" data-wid="${esc(w.id)}" aria-label="Delete">🗑</button></span>`;
+  }
+  function renderWarmups() {
+    const cards = (data.warmups || []).slice().sort((a, b) => String(a.release).localeCompare(String(b.release)));
+    if (!cards.length && !prefs.edit) return '';
+    const now = todayD();
+    const open = cards.filter(w => parseD(w.release) <= now), future = cards.filter(w => parseD(w.release) > now);
+    let h = `<section class="warm" id="warmup"><div class="warm-head">
+      <h2>🧠 ${esc(t('warmTitle'))} <span class="zh">暖身問答</span></h2><p class="lead-s">${esc(t('warmIntro'))}</p>`;
+    if (prefs.edit) h += `<div class="note edit warm-tools">
+      <label class="sub">🗓 ${esc(t('previewDate'))}<input type="date" id="preview-date" value="${esc(prefs.previewDate || '')}"></label>
+      <button class="eb" data-act="preview-clear">${esc(t('today'))}</button>
+      <button class="eb" data-act="warm-add">${esc(t('addCard'))}</button>
+      <button class="eb" data-act="locks-reset">🔒 ${esc(t('resetLocks'))}</button></div>`;
+    h += '</div>';
+    h += open.slice().reverse().map(w => renderCard(w, cards.indexOf(w))).join('');      // newest first
+    if (future.length) h += `<div class="card-next">🔒 ${esc(t(open.length ? 'nextCard' : 'firstOpens'))} <b>${esc(fmtDate(future[0].release))}</b></div>`;
+    if (prefs.edit) h += future.map(w => `<div class="card-future">⏳ ${esc(fmtDate(w.release))} · ${rich(L(w.title))} ${cardTools(w)}</div>`).join('');
+    return h + '</section>';
+  }
+  function renderCard(w, n) {
+    const ch = String(L(w.choices) || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const correct = (parseInt(w.correct, 10) || 0) - 1;
+    const done = isUnlocked(w.id), wrong = wrongPicks[w.id] || [];
+    let h = `<article class="wcard ${done ? 'done' : ''}" id="card-${esc(w.id)}">
+      <div class="wcard-top"><span class="wnum">#${n + 1}</span><span>${esc(fmtDate(w.release))}</span>${cardTools(w)}</div>
+      <h3>${rich(L(w.title))}</h3><p class="wq">${rich(L(w.question))}</p>`;
+    if (ch.length) h += '<div class="choices">' + ch.map((c, i) => {
+      const cls = done ? (i === correct ? 'right' : '') : (wrong.includes(i) ? 'wrong' : '');
+      return `<button class="choice ${cls}" data-act="choice" data-wid="${esc(w.id)}" data-i="${i}" ${done ? 'disabled' : ''}>
+        <span class="ck">${String.fromCharCode(65 + i)}</span><span>${rich(c)}${cls === 'right' ? ' ✅' : cls === 'wrong' ? ' ✕' : ''}</span></button>`;
+    }).join('') + '</div>';
+    if (done) h += `<div class="takeaway"><div class="label">💡 ${esc(t('ohWhy'))}</div>${paras(L(w.takeaway))}</div>`;
+    else h += (wrong.length ? `<p class="lock-msg">${esc(t('tryAgain'))}</p>` : '') + lockBox(w.id, w.hint, { alt: ch.length > 0, openHint: wrong.length > 0 });
+    return h + `<div class="wfb"><div class="fb-q">${esc(t('cardQ'))}</div>${reactBar(w.id, true)}</div></article>`;
+  }
+  function pickChoice(wid, i) {
+    const w = (data.warmups || []).find(x => x.id === wid); if (!w || isUnlocked(wid)) return;
+    if (i === (parseInt(w.correct, 10) || 0) - 1) { unlocked[wid] = true; saveUnlocks(); toast(t('correct')); }
+    else { (wrongPicks[wid] = wrongPicks[wid] || []).includes(i) || wrongPicks[wid].push(i); }
+    render();
+  }
+  document.addEventListener('change', e => {
+    if (e.target.id === 'preview-date') { prefs.previewDate = e.target.value; savePrefs(); render(); }
+  });
+
   function move(arr, i, dir) { const j = i + dir; if (j < 0 || j >= arr.length) return; const x = arr[i]; arr[i] = arr[j]; arr[j] = x; saveData(); }
 
   document.addEventListener('click', e => {
@@ -1015,6 +1266,20 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
       case 'place-del': if (confirm(t('delPlace'))) { area.places.splice(pi, 1); saveData(); } break;
       case 'place-up': move(area.places, pi, -1); break;
       case 'place-down': move(area.places, pi, 1); break;
+      case 'book': bookModal(b.dataset.id); break;
+      case 'choice': pickChoice(b.dataset.wid, +b.dataset.i); break;
+      case 'preview-clear': prefs.previewDate = ''; savePrefs(); render(); break;
+      case 'locks-reset': unlocked = {}; saveUnlocks(); Object.keys(wrongPicks).forEach(k => delete wrongPicks[k]); render(); toast(t('locksReset')); break;
+      case 'warm-edit': { const w = (data.warmups || []).find(x => x.id === b.dataset.wid); if (w) formModal(t('editCard'), WARM_FIELDS(), w); break; }
+      case 'warm-del': if (confirm(t('delCard'))) { data.warmups = (data.warmups || []).filter(x => x.id !== b.dataset.wid); saveData(); } break;
+      case 'warm-add': {
+        const W = data.warmups = data.warmups || [];
+        const last = W.map(x => x.release).sort().pop();
+        const nw = { id: uid('w'), release: last ? addDays(last, 14) : '2026-12-21', title: emptyBi(), question: emptyBi(), choices: emptyBi(),
+          correct: '1', answers: '', hint: emptyBi(), takeaway: emptyBi() };
+        formModal(t('addCard'), WARM_FIELDS(), nw, o => { W.push(o); });
+        break;
+      }
     }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('modal-root').innerHTML) closeModal(); });
