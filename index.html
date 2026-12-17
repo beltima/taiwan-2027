@@ -175,7 +175,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
 <script id="trip-data" type="application/json">
 {
   "version": 1,
-  "updated": "2026-12-17T22:30:00.000Z",
+  "updated": "2026-12-17T23:00:00.000Z",
   "meta": {
     "title": {"en": "Taiwan Trip", "fr": "Voyage à Taïwan"},
     "titleZh": "台灣之旅",
@@ -590,7 +590,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
       '<div class="wrap">' + renderHero() + '</div>' +
       '<main class="wrap days">' + data.days.map(renderDay).join('') +
       (prefs.edit ? `<div><button class="eb big" data-act="day-add">${t('addDay')}</button></div>` : '') +
-      '</main>' + renderFooter() + renderFab();
+      '</main>' + renderFooter();
     window.scrollTo(0, y);
   }
 
@@ -606,7 +606,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
         </div>
         <button data-act="zh" class="tool ${prefs.zh ? 'on' : ''}" aria-pressed="${prefs.zh}">中文 ${prefs.zh ? '✓' : '✕'}</button>
         <button data-act="who" class="tool">👤 ${esc(prefs.who || t('whoAsk'))}</button>
-        <button data-act="feedback" class="tool primary">💬 ${t('feedbackBtn')}</button>
         <button data-act="edit" class="tool ${prefs.edit ? 'on' : ''}" aria-pressed="${!!prefs.edit}">✏️ ${t('editBtn')}</button>
         ${prefs.edit ? `<button data-act="export" class="tool">📦 ${t('exportBtn')}</button>` : ''}
       </div></div>
@@ -705,11 +704,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
     const upd = new Date(data.updated);
     return `<footer>${t('footer')} ${isNaN(upd) ? '' : esc(upd.toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB'))} · ${esc(t(isLive() ? 'liveNote' : 'deviceNote'))}</footer>`;
   }
-  function renderFab() {
-    const mine = !isLive() && prefs.who && Object.keys(fb).some(id => fb[id][prefs.who]);
-    return mine ? `<button class="fab" data-act="feedback">${t('sendMine')}</button>` : '';
-  }
-
   /* ======================= MODALS ======================= */
   function openModal(title, body, actions, wide) {
     const root = document.getElementById('modal-root');
@@ -860,84 +854,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
   const rxById = k => REACTIONS.find(r => r.k === k);
 
   /* Plain-text feedback message for one person (or everyone). */
-  function buildMessage(who) {
-    const all = who === '__all';
-    const lines = [t('msgTitle') + (all ? '' : ' · ' + who), ''];
-    let lastDay = -1, any = false;
-    itemIndex().forEach(it => {
-      const R = fb[it.id] || {};
-      const people = all ? Object.keys(R) : (R[who] ? [who] : []);
-      people.forEach(p => {
-        const v = R[p]; if (!v || (!v.e && !v.c)) return;
-        if (it.di !== lastDay) {
-          if (lastDay !== -1) lines.push('');
-          lines.push('📅 ' + it.dayLabel + ': ' + plain(L(data.days[it.di].title))); lastDay = it.di;
-        }
-        const r = rxById(v.e);
-        lines.push('  • ' + it.short + (all ? ' (' + p + ')' : '') + ': ' + (r ? r.e + ' ' + L(r.label) : '') + (v.c ? (r ? ' · ' : '') + '"' + v.c + '"' : ''));
-        any = true;
-      });
-    });
-    if (!any) lines.push(t('noFeedback'));
-    return lines.join('\n');
-  }
-  function peopleWithFeedback() {
-    const s = new Set(data.meta.travelers || []);
-    Object.values(fb).forEach(R => Object.keys(R).forEach(n => s.add(n)));
-    if (prefs.who) s.add(prefs.who);
-    return Array.from(s);
-  }
-
-  function feedbackModal() {
-    const people = peopleWithFeedback();
-    const sel = prefs.who || '__all';
-    const overview = itemIndex().map(it => {
-      const R = fb[it.id] || {}; const ks = Object.keys(R); if (!ks.length) return '';
-      const c = {}; ks.forEach(n => { if (R[n].e) c[R[n].e] = (c[R[n].e] || 0) + 1; });
-      const nc = ks.filter(n => R[n].c).length;
-      return `<li><b>${esc(it.kind === 'day' ? it.label : it.dayLabel + ' · ' + it.label)}</b><br>` +
-        REACTIONS.filter(r => c[r.k]).map(r => r.e + ' ' + c[r.k]).join('  ') + (nc ? '  💬 ' + nc : '') + '</li>';
-    }).join('');
-    const root = openModal(t('fbTitle'), `
-      <label class="sub">${t('fbWho')}<select id="fb-who">
-        ${people.map(n => `<option value="${esc(n)}" ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('')}
-        <option value="__all" ${sel === '__all' ? 'selected' : ''}>${esc(t('everyone'))}</option></select></label>
-      ${isLive() ? `<p class="note flex" style="margin-top:12px">${esc(t('liveFb'))}</p>` : ''}
-      <p class="hint" style="margin-top:12px">${esc(t('fbHelp'))}</p>
-      <textarea id="fb-text" rows="11"></textarea>
-      <div class="btn-grid">
-        <button class="btn coral" id="fb-copy">📋 ${t('copy')}</button>
-        <button class="btn primary" id="fb-mail">✉️ ${t('email')}</button>
-      </div>
-      <details style="margin-top:14px"><summary><b>${t('fbOverview')}</b></summary>
-        ${overview ? `<ul class="sum-list">${overview}</ul>` : `<p>${esc(t('noFeedback'))}</p>`}
-        <div class="btn-grid"><button class="btn" id="fb-dl">⬇️ ${t('dlFb')}</button>${isLive() ? '' : `<button class="btn" id="fb-imp">⬆️ ${t('importFb')}</button>`}</div>
-      </details>`, [{ label: t('close'), fn: closeModal }], true);
-
-    const whoSel = root.querySelector('#fb-who'), ta = root.querySelector('#fb-text');
-    const refresh = () => { ta.value = buildMessage(whoSel.value); };
-    whoSel.onchange = refresh; refresh();
-    root.querySelector('#fb-copy').onclick = () => copyText(ta.value);
-    root.querySelector('#fb-mail').onclick = () => {
-      if (ta.value.length > 1800) toast(t('emailLong'));
-      const to = (data.meta.organizerEmail || '').trim();
-      const subj = t('msgTitle') + (whoSel.value !== '__all' ? ' · ' + whoSel.value : '');
-      window.location.href = 'mailto:' + encodeURI(to) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(ta.value);
-    };
-    root.querySelector('#fb-dl').onclick = () => download('taiwan-feedback-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(fb, null, 2));
-    if (root.querySelector('#fb-imp')) root.querySelector('#fb-imp').onclick = () => pickFile(txt => {
-      try {
-        const inc = JSON.parse(txt); if (typeof inc !== 'object' || Array.isArray(inc)) throw 0;
-        Object.keys(inc).forEach(id => Object.keys(inc[id] || {}).forEach(n => {
-          const v = inc[id][n]; if (!v || typeof v !== 'object') return;
-          fb[id] = fb[id] || {};
-          if (!fb[id][n] || (v.t || 0) > (fb[id][n].t || 0)) fb[id][n] = { e: v.e || null, c: String(v.c || '').slice(0, 600), t: v.t || Date.now() };
-        }));
-        saveFb(); closeModal(); render(); toast(t('importOk'));
-      } catch (e) { toast(t('importBad')); }
-    });
-  }
-
   /* ======================= LIVE FEEDBACK (Google Sheet via Apps Script) =======================
      Each reaction/comment is POSTed to the Apps Script web app (one row per item + person).
      Every 30 s the page GETs all rows, so everyone sees everyone's feedback.
@@ -1066,7 +982,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
       case 'zh': prefs.zh = !prefs.zh; savePrefs(); render(); break;
       case 'edit': prefs.edit = !prefs.edit; savePrefs(); render(); break;
       case 'who': whoModal(); break;
-      case 'feedback': feedbackModal(); break;
       case 'export': exportModal(); break;
       case 'react': react(b.dataset.id, b.dataset.e); break;
       case 'comment': commentModal(b.dataset.id); break;
