@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="build" content="20261217T213918Z">
 <title>Taiwan Trip · April 7-15, 2027</title>
 <!--
   Taiwan Trip planner (single self-contained file).
@@ -1024,6 +1025,31 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 0 90px
   pullFeedback();
   setInterval(pullRemote, 60000);
   setInterval(pullFeedback, 30000);
+
+  /* ---------- Auto-update ----------
+     version.json (next to index.html) holds the build stamp of the latest push. When it differs from
+     this page's <meta name="build">, reload onto the new version, unless someone is mid-comment or
+     editing. The ?v= query skips the 10-minute GitHub Pages / browser cache. Each new build is tried
+     once per tab, so a slow CDN can never cause a reload loop. */
+  const BUILD = (document.querySelector('meta[name="build"]') || {}).content || '';
+  function busy() {
+    const a = document.activeElement;
+    return !!document.getElementById('modal-root').innerHTML || prefs.edit ||
+      (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' || a.tagName === 'SELECT'));
+  }
+  function checkVersion() {
+    if (!BUILD || document.hidden || !/^https?:/.test(location.protocol)) return;
+    fetch('version.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(v => {
+      const nb = v && v.build;
+      if (!nb || nb === BUILD || busy()) return;
+      if (sessionStorage.getItem('tt-reload-to') === nb) return;
+      sessionStorage.setItem('tt-reload-to', nb);
+      location.replace(location.pathname + '?v=' + encodeURIComponent(nb) + location.hash);
+    }).catch(() => {});
+  }
+  document.addEventListener('visibilitychange', checkVersion);
+  setTimeout(checkVersion, 5000);
+  setInterval(checkVersion, 60000);
 })();
 </script>
 </body>
